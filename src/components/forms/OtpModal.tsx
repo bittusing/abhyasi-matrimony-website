@@ -57,7 +57,7 @@ export const OtpModal = ({ open, onClose, onVerify, initialOtp }: OtpModalProps)
                   setOtp(updatedOtp)
                   // Auto-focus next input
                   if (index < 5 && value) {
-                    const nextInput = event.target.parentElement?.children[index + 1] as HTMLInputElement
+                    const nextInput = (event.target as HTMLElement).parentElement?.children[index + 1] as HTMLInputElement
                     nextInput?.focus()
                   }
                 } else {
@@ -68,7 +68,7 @@ export const OtpModal = ({ open, onClose, onVerify, initialOtp }: OtpModalProps)
               }}
               onKeyDown={(event) => {
                 if (event.key === 'Backspace' && !otp[index] && index > 0) {
-                  const prevInput = event.target.parentElement?.children[index - 1] as HTMLInputElement
+                  const prevInput = (event.target as HTMLElement).parentElement?.children[index - 1] as HTMLInputElement
                   prevInput?.focus()
                 }
               }}

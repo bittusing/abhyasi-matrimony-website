@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router-dom'
+'use client'
+
+import { useEffect, useState, type ReactNode } from 'react'
+import { Navigate, useLocation } from '@/lib/router'
 import { useApiClient } from '../hooks/useApiClient'
 
 type GetUserResponse = {
@@ -19,7 +21,7 @@ type GetUserResponse = {
  * Checks if user has completed registration (screenName === 'dashboard')
  * If not, redirects to the appropriate registration step
  */
-export const DashboardProtectedRoute = () => {
+export const DashboardProtectedRoute = ({ children }: { children: ReactNode }) => {
   const api = useApiClient()
   const location = useLocation()
   const [status, setStatus] = useState<'checking' | 'allowed' | 'redirect'>('checking')
@@ -109,5 +111,5 @@ export const DashboardProtectedRoute = () => {
     return <Navigate to={redirectTo} replace />
   }
 
-  return <Outlet />
+  return <>{children}</>
 }

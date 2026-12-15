@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@/lib/router'
 import type { StatTile } from '../../types/dashboard'
 
 type StatsGridProps = {

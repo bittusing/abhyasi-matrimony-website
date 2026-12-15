@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { io, Socket } from 'socket.io-client'
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3856'
+const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3856'
 
 export const useSocket = () => {
   const [socket, setSocket] = useState<Socket | null>(null)
@@ -61,8 +61,8 @@ export const useSocket = () => {
       console.error('🔍 Debug Info:')
       console.error('  - Socket URL:', SOCKET_URL)
       console.error('  - Token exists:', !!token)
-      console.error('  - Error type:', error.type)
-      console.error('  - Error description:', error.description)
+      console.error('  - Error type:', (error as Error & { type?: string }).type)
+      console.error('  - Error description:', (error as Error & { description?: string }).description)
       setIsConnected(false)
     })
 

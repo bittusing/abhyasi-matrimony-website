@@ -29,3 +29,8 @@ dist-ssr
 *.md
 !README.md
 !PROJECT_DOCUMENTATION.md
+# Next.js
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*.local

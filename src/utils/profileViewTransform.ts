@@ -201,7 +201,7 @@ export const transformProfileDetail = (data: ProfileDetailData) => {
     profileId,
     name: data.contact?.name || profileId,
     age,
-    height: data.basic.height ? formatHeight(data.basic.height) : 'N/A',
+    height: data.basic.height ? formatHeight(Number(data.basic.height)) : 'N/A',
     location,
     avatar: primaryPic?.url || null,
     verified: data.miscellaneous.isMembershipActive,
@@ -230,7 +230,7 @@ export const transformProfileDetail = (data: ProfileDetailData) => {
     occupation: data.career.occupation || '',
     organisationName: data.career.organisationName || '',
     interestedInSettlingAbroad: data.career.interestedInSettlingAbroad === 'N' ? 'No' : 'Yes',
-    income: data.career.income ? (incomeMap[data.career.income] || `Rs. ${data.career.income} Lakh`) : 'Not specified',
+    income: data.career.income ? ((incomeMap as Record<string, string>)[data.career.income] || `Rs. ${data.career.income} Lakh`) : 'Not specified',
 
     // Nested detail groups
     familyDetails: {

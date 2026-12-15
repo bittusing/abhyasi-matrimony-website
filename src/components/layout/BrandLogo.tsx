@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '@/lib/router'
 
 export const BrandLogo = () => (
   <Link to="/" className="inline-flex items-center gap-2 font-display text-xl">

@@ -43,7 +43,7 @@ const buildAvatarUrl = (profilePics: UserProfilePicture[] | undefined, userId: s
   const primaryPic = profilePics.find((pic) => pic.primary) ?? profilePics[0]
   if (!primaryPic?.id) return null
 
-  const baseUrl = import.meta.env.VITE_BACKEND_BASE_URL || 'https://backendapp.connectingheart.co.in'
+  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || 'https://backendapp.connectingheart.co.in'
   const cleanPath = `/api/profile/file/${userId}/${primaryPic.id}`.replace(/\/+/g, '/')
   return `${baseUrl}${cleanPath}`
 }

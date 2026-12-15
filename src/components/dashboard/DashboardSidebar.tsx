@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useNavigate } from '@/lib/router'
 import { navItems } from '../../data/dashboardContent'
 import { DashboardIcon } from './DashboardIcon'
 import { useUserProfile } from '../../hooks/useUserProfile'

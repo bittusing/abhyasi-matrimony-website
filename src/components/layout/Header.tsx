@@ -1,6 +1,6 @@
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink } from '@/lib/router'
 import { Button } from '../common/Button'
 import { BrandLogo } from './BrandLogo'
 import { ThemeToggle } from './ThemeToggle'

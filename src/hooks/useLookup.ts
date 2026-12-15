@@ -43,7 +43,7 @@ const normalizeOption = (option: LookupOption | string | number | undefined | nu
     typeof rawResolvedValue === 'string'
       ? rawResolvedValue
       : rawResolvedValue !== undefined && rawResolvedValue !== null
-        ? rawResolvedValue.toString()
+        ? String(rawResolvedValue)
         : undefined
   if (!resolvedLabel || resolvedValue === undefined || resolvedValue === null) {
     return null

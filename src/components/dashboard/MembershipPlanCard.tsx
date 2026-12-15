@@ -82,7 +82,7 @@ export const MembershipPlanCard = ({ plan, onBuyClick, isProcessing }: Membershi
     }
   }
 
-  const styles = getPlanStyles(plan.name, plan.highlight)
+  const styles = getPlanStyles(plan.name, !!plan.highlight)
 
   return (
   <article

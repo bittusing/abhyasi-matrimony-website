@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from '@/lib/router'
 import type { UserProfileSummary } from '../../types/dashboard'
 import { getGenderPlaceholder } from '../../utils/imagePlaceholders'
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@/lib/router'
 import { EyeIcon } from '@heroicons/react/24/outline'
 import type { ProfileCardData } from '../../types/dashboard'
 import { Button } from '../common/Button'

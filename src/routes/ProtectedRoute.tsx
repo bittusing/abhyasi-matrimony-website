@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
-import { Navigate, Outlet } from 'react-router-dom'
+'use client'
+
+import { useEffect, useState, type ReactNode } from 'react'
+import { Navigate } from '@/lib/router'
 import type { AuthState } from '../types/auth'
 import { useApiClient } from '../hooks/useApiClient'
 
@@ -18,7 +20,7 @@ type ValidateTokenResponse = {
   message?: string
 }
 
-export const ProtectedRoute = () => {
+export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const api = useApiClient()
   const [{ token }] = useState<AuthState>(() => getAuthState())
   const [status, setStatus] = useState<'checking' | 'valid' | 'invalid'>(() =>
@@ -75,6 +77,6 @@ export const ProtectedRoute = () => {
     return <Navigate to="/login" replace />
   }
 
-  return <Outlet />
+  return <>{children}</>
 }
 

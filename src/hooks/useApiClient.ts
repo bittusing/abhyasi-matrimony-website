@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from '@/lib/router'
 import { showToast } from '../utils/toast'
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
@@ -10,7 +10,7 @@ type RequestConfig = Omit<RequestInit, 'method'>
  * Lightweight API client hook to keep networking concerns outside UI components.
  */
 export const useApiClient = () => {
-  const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3856'
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3856'
   const navigate = useNavigate()
   const request = useCallback(
     async <TResponse>(

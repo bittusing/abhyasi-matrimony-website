@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import {
   BellAlertIcon,
@@ -10,12 +12,13 @@ import {
   CreditCardIcon,
   ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { NavLink, useLocation, useNavigate } from '@/lib/router'
 import { DashboardSidebar } from '../dashboard/DashboardSidebar'
 import { NotificationCountProvider } from '../../context/NotificationCountContext'
 import { useNotificationCounts } from '../../hooks/useNotificationCounts'
 
-export const DashboardLayout = () => {
+export const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const navigate = useNavigate()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -148,7 +151,7 @@ export const DashboardLayout = () => {
         <main
           className={`flex-1 px-4 pt-4 pb-8 ${showBottomNav ? 'pb-28' : 'pb-12'} lg:px-6 lg:pt-6 lg:pb-12`}
         >
-          <Outlet />
+          {children}
         </main>
       </div>
     </div>
