@@ -59,7 +59,7 @@ const memberResponsibilitiesBullets = [
   'Being discriminative or using racial, religious, or offensive language.',
   'Sharing confidential information such as banking details, passwords, or personal identification numbers.',
   'Entering into physical relationships prior to marriage or violating applicable laws.',
-  'Staying vigilant against suspicious behavior (multiple numbers, refusal to meet, etc.) and reporting concerns to connectinghearts.helpdesk@gmail.com.',
+  'Staying vigilant against suspicious behavior (multiple numbers, refusal to meet, etc.) and reporting concerns to our support desk through the Help page.',
   'Regularly logging in, managing interests, and deleting your profile once a match is finalized.',
   'Using secure devices and networks, and never deploying bots, scripts, or vulnerability scans on the application.',
   'Making payments only to official Abhyasi Matrimony accounts; staff will never request direct transfers.',
@@ -135,23 +135,23 @@ const detailedBulletSections: BulletSection[] = [
 ]
 
 const sectionClass =
-  'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900'
+  'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm'
 
 export const TermsConditionsPage = () => {
   return (
     <section className="space-y-8">
-      <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">
+      <header className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+        <h1 className="font-display text-3xl font-semibold text-slate-900">
           Terms & Conditions
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-2 text-sm text-slate-600">
           Review the legally binding terms that govern your use of Abhyasi Matrimony.
         </p>
       </header>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Acceptance of Terms</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Acceptance of Terms</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {introParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -159,8 +159,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Scope</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Scope</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {scopeParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -169,8 +169,8 @@ export const TermsConditionsPage = () => {
 
       {bulletSections.map((section) => (
         <article key={section.title} className={sectionClass}>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{section.title}</h2>
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <h2 className="text-xl font-semibold text-slate-900">{section.title}</h2>
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
             {section.bullets.map((bullet) => (
               <li key={bullet}>{bullet}</li>
             ))}
@@ -179,8 +179,8 @@ export const TermsConditionsPage = () => {
       ))}
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Registration</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Registration</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {registrationParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -188,8 +188,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Account Security</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Account Security</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {accountSecurityParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -198,11 +198,11 @@ export const TermsConditionsPage = () => {
 
       {detailedBulletSections.map((section) => (
         <article key={section.title} className={sectionClass}>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">{section.title}</h2>
+          <h2 className="text-xl font-semibold text-slate-900">{section.title}</h2>
           {section.description && (
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">{section.description}</p>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">{section.description}</p>
           )}
-          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
             {section.bullets.map((bullet) => (
               <li key={bullet}>{bullet}</li>
             ))}
@@ -211,10 +211,10 @@ export const TermsConditionsPage = () => {
       ))}
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+        <h2 className="text-xl font-semibold text-slate-900">
           Communication & Notifications
         </h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {communicationParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -222,8 +222,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Confidentiality</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Confidentiality</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {confidentialityParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -231,15 +231,15 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Privacy of Membership</h2>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Privacy of Membership</h2>
+        <p className="mt-4 text-sm leading-relaxed text-slate-600">
           To protect your privacy and understand our practices as amended from time to time, please read and follow our Privacy Policy which also governs your visit to Abhyasi Matrimony, the personal information / data provided to us by you during the course of usage of Abhyasi Matrimony will be treated as confidential and in accordance with the Privacy policy and applicable laws and regulations. If you object to your information being transferred or used, please do not use the app/Website.
         </p>
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Disputes Between Members</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Disputes Between Members</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {disputesParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -247,8 +247,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Limitation of Liability</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Limitation of Liability</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {liabilityParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -256,15 +256,15 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Class Action Suits</h2>
-        <p className="mt-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Class Action Suits</h2>
+        <p className="mt-4 text-sm leading-relaxed text-slate-600">
           You acknowledge and confirm that you will not bring or participate in any class action or other class proceeding in connection with any dispute with Abhyasi Matrimony or SRCM/Heartfulness. Further neither you nor Abhyasi Matrimony or SRCM/Heartfulness agrees to class arbitration.
         </p>
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">General</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">General</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {generalParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -272,8 +272,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Disclaimer</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Disclaimer</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {disclaimerParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -281,8 +281,8 @@ export const TermsConditionsPage = () => {
       </article>
 
       <article className={sectionClass}>
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Indemnity</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <h2 className="text-xl font-semibold text-slate-900">Indemnity</h2>
+        <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-600">
           {indemnityParagraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

@@ -10,6 +10,7 @@ import { useCountryLookup } from '../hooks/useCountryLookup'
 import { useApiClient } from '../hooks/useApiClient'
 import { showToast } from '../utils/toast'
 import type { LookupOption } from '../types/api'
+import { PageHeader } from '../components/member/PageHeader'
 
 type PickerField = 'rashi' | 'nakshatra' | 'manglik' | 'horoscope' | 'countryOfBirth' | 'stateOfBirth' | 'cityOfBirth'
 
@@ -327,7 +328,7 @@ export const EditHoroscopePage = () => {
 
       if (response.status === 'success' || response.code === 'CH200') {
         showToast('Profile updated successfully!', 'success')
-        navigate('/dashboard/myprofile')
+        navigate('/my-profile')
       } else {
         throw new Error(response.message || 'Failed to update profile')
       }
@@ -344,7 +345,7 @@ export const EditHoroscopePage = () => {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Loading profile...</p>
+          <p className="mt-4 text-sm text-slate-600">Loading profile...</p>
         </div>
       </div>
     )
@@ -352,8 +353,8 @@ export const EditHoroscopePage = () => {
 
   if (error || !profile) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
+      <div className="rounded-2xl bg-red-50 p-6">
+        <p className="text-sm font-medium text-red-600">
           {error || 'Failed to load profile. Please try refreshing the page.'}
         </p>
       </div>
@@ -362,13 +363,10 @@ export const EditHoroscopePage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Edit Profile</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Update your horoscope information</p>
-      </div>
+      <PageHeader title="Horoscope" backTo="/my-profile" backLabel="Back to your profile" />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <div className="space-y-4">
             <SelectButton
               label="Rashi"
@@ -409,10 +407,9 @@ export const EditHoroscopePage = () => {
 
             <TextInput
               label="Time Of Birth"
-              type="text"
+              type="time"
               value={formData.timeOfBirth}
               onChange={(e) => setFormData((prev) => ({ ...prev, timeOfBirth: e.target.value }))}
-              placeholder="Enter Time Of Birth (e.g., 05-07-1995)"
             />
 
             <SelectButton
@@ -431,9 +428,9 @@ export const EditHoroscopePage = () => {
           </div>
         </div>
 
-        <div className="flex justify-center">
-          <Button type="submit" size="lg" disabled={submitting} className="w-full max-w-md">
-            {submitting ? 'Updating...' : 'Update'}
+        <div className="save-bar">
+          <Button type="submit" size="lg" disabled={submitting} fullWidth>
+            {submitting ? 'Saving…' : 'Save'}
           </Button>
         </div>
       </form>

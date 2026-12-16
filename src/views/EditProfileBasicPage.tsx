@@ -9,6 +9,7 @@ import { useCountryLookup } from '../hooks/useCountryLookup'
 import { useApiClient } from '../hooks/useApiClient'
 import { showToast } from '../utils/toast'
 import type { LookupOption } from '../types/api'
+import { PageHeader } from '../components/member/PageHeader'
 
 const SelectInput = ({
   label,
@@ -25,13 +26,13 @@ const SelectInput = ({
   onChange: (value: string) => void
   disabled?: boolean
 }) => (
-  <label className="space-y-1">
-    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
+  <label className="block space-y-2">
+    <span className="block text-sm font-medium text-slate-700">{label}</span>
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
       disabled={disabled}
-      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-700 dark:disabled:text-slate-500"
+      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
     >
       <option value="">{placeholder}</option>
       {options.map((option) => (
@@ -110,17 +111,6 @@ export const EditProfileBasicPage = () => {
   // Load profile data into form
   useEffect(() => {
     if (profile && dataLoaded) {
-      const enriched = profile.enriched || {}
-      
-      // Set display labels from enriched data
-      setDisplayLabels({
-        religion: enriched.religionLabel || '',
-        motherTongue: enriched.motherTongueLabel || '',
-        income: profile.basic.income ? (lookupData.income?.find(i => String(i.value) === String(profile.basic.income))?.label || '') : '',
-        caste: enriched.castLabel || '',
-        height: profile.basic.height ? formatHeight(profile.basic.height) : '',
-      })
-      
       // Find labels for current values
       const religionLabel = religions.find((r) => r.value === profile.basic.religion)?.label || ''
       const motherTongueLabel = motherTongueOptions.find((m) => m.value === profile.basic.motherTongue)?.label || ''
@@ -128,8 +118,13 @@ export const EditProfileBasicPage = () => {
       const casteLabel = casts.find((c) => c.value === profile.basic.cast)?.label || ''
       const heightLabel = heightOptions.find((h) => String(h.value) === String(profile.basic.height))?.label || ''
 
+      const residential = residentialStatusOptions.find(
+        ({ value }) => value === (profile.basic.residentialStatus || profile.miscellaneous.residentialStatus),
+      )
+
       setDisplayLabels({
         religion: religionLabel,
+        residentialStatus: residential?.label || '',
         motherTongue: motherTongueLabel,
         income: incomeLabel,
         caste: casteLabel,
@@ -138,7 +133,7 @@ export const EditProfileBasicPage = () => {
 
       setFormData({
         religion: profile.basic.religion || '',
-        residentialStatus: profile.miscellaneous.residentialStatus || '',
+        residentialStatus: residential?.value || '',
         motherTongue: profile.basic.motherTongue || '',
         country: profile.miscellaneous.country || '',
         state: profile.miscellaneous.state || '',
@@ -147,70 +142,36 @@ export const EditProfileBasicPage = () => {
         caste: profile.basic.cast || '',
         height: profile.basic.height ? String(profile.basic.height) : '',
       })
-
-      // Load states and cities if country/state are available
-      if (profile.miscellaneous.country) {
-        fetchStates(profile.miscellaneous.country)
-          .then((stateList) => {
-            setStates(stateList)
-            if (profile.miscellaneous.state) {
-              return fetchCities(profile.miscellaneous.state)
-            }
-            return Promise.resolve([])
-          })
-          .then((cityList) => {
-            setCities(cityList)
-          })
-          .catch((error) => {
-            console.error('Error loading states/cities:', error)
-          })
-      }
     }
-  }, [profile, dataLoaded, fetchStates, fetchCities])
-
-  // Fetch states when country changes
-  useEffect(() => {
-    if (!formData.country) {
-      setStates([])
-      setCities([])
-      setFormData((prev) => ({ ...prev, state: '', city: '' }))
-      return
-    }
-
-    const loadStates = async () => {
-      try {
-        const stateList = await fetchStates(formData.country)
-        setStates(stateList)
-        setFormData((prev) => ({ ...prev, state: '', city: '' }))
-        setCities([])
-      } catch (error) {
-        console.error('Error loading states:', error)
-      }
-    }
-    loadStates()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.country])
+  }, [profile, dataLoaded])
 
-  // Fetch cities when state changes
+  // Options only: the saved state and city stay selected until the member changes the country or state.
   useEffect(() => {
-    if (!formData.state) {
-      setCities([])
-      setFormData((prev) => ({ ...prev, city: '' }))
-      return
+    let cancelled = false
+    setStates([])
+    if (formData.country) {
+      fetchStates(formData.country)
+        .then((list) => !cancelled && setStates(list))
+        .catch(() => showToast('Could not load the states. Please try again.', 'error'))
     }
+    return () => {
+      cancelled = true
+    }
+  }, [formData.country, fetchStates])
 
-    const loadCities = async () => {
-      try {
-        const cityList = await fetchCities(formData.state)
-        setCities(cityList)
-        setFormData((prev) => ({ ...prev, city: '' }))
-      } catch (error) {
-        console.error('Error loading cities:', error)
-      }
+  useEffect(() => {
+    let cancelled = false
+    setCities([])
+    if (formData.state) {
+      fetchCities(formData.state)
+        .then((list) => !cancelled && setCities(list))
+        .catch(() => showToast('Could not load the cities. Please try again.', 'error'))
     }
-    loadCities()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.state])
+    return () => {
+      cancelled = true
+    }
+  }, [formData.state, fetchCities])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -247,7 +208,7 @@ export const EditProfileBasicPage = () => {
 
       if (response.status === 'success' || response.code === 'CH200') {
         showToast('Profile updated successfully!', 'success')
-        navigate('/dashboard/myprofile')
+        navigate('/my-profile')
       } else {
         throw new Error(response.message || 'Failed to update profile')
       }
@@ -264,7 +225,7 @@ export const EditProfileBasicPage = () => {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Loading profile...</p>
+          <p className="mt-4 text-sm text-slate-600">Loading profile...</p>
         </div>
       </div>
     )
@@ -272,8 +233,8 @@ export const EditProfileBasicPage = () => {
 
   if (error || !profile) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
+      <div className="rounded-2xl bg-red-50 p-6">
+        <p className="text-sm font-medium text-red-600">
           {error || 'Failed to load profile. Please try refreshing the page.'}
         </p>
       </div>
@@ -371,13 +332,10 @@ export const EditProfileBasicPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Edit Profile</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Update your basic profile information</p>
-      </div>
+      <PageHeader title="Basic details" backTo="/my-profile" backLabel="Back to your profile" />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <div className="space-y-4">
             <SelectButton
               label="Religion"
@@ -405,7 +363,7 @@ export const EditProfileBasicPage = () => {
               value={formData.country}
               placeholder="Select Country"
               options={countryOptions}
-              onChange={(value) => setFormData((prev) => ({ ...prev, country: value }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, country: value, state: '', city: '' }))}
             />
 
             <SelectInput
@@ -413,7 +371,7 @@ export const EditProfileBasicPage = () => {
               value={formData.state}
               placeholder="Select State"
               options={states}
-              onChange={(value) => setFormData((prev) => ({ ...prev, state: value }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, state: value, city: '' }))}
               disabled={!formData.country}
             />
 
@@ -458,9 +416,9 @@ export const EditProfileBasicPage = () => {
           onConfirm={handlePickerConfirm}
         />
 
-        <div className="flex justify-center">
-          <Button type="submit" size="lg" disabled={submitting} className="w-full max-w-md">
-            {submitting ? 'Updating...' : 'Update'}
+        <div className="save-bar">
+          <Button type="submit" size="lg" disabled={submitting} fullWidth>
+            {submitting ? 'Saving…' : 'Save'}
           </Button>
         </div>
       </form>

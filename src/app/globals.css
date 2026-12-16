@@ -1,11 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -27,12 +25,26 @@
   #root {
     @apply min-h-screen;
   }
+
+  /* Same chevron as SelectButton, instead of the browser's own arrow. */
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b' stroke-width='1.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19.5 8.25-7.5 7.5-7.5-7.5'/%3E%3C/svg%3E");
+    background-position: right 0.875rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
 }
 
 @layer components {
   .glass-panel {
     @apply rounded-3xl border border-white/30 bg-white/80 p-6 shadow-floating backdrop-blur-2xl dark:border-white/10 dark:bg-slate-900/70;
 }
+
+  /* The Save button of a long form: always in reach, on a bar above the phone menu. */
+  .save-bar {
+    @apply sticky bottom-[calc(65px+env(safe-area-inset-bottom))] z-10 -mx-3 border-t border-slate-200 bg-white px-3 py-2.5 sm:-mx-4 sm:px-4 lg:bottom-4 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0;
+  }
 
   .section-shell {
     @apply mx-auto w-full max-w-6xl px-6 py-16 lg:py-24;
@@ -65,5 +77,14 @@
 
   .animate-toast-progress {
     animation: toast-progress 4s linear forwards;
+  }
+}
+
+/* iPhones zoom the page in when a field with smaller text gets the focus. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }

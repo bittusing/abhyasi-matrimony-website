@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { SupportEmail, SupportPhone } from '@/context/SiteSettingsContext'
 import { footerColumns } from '@/data/landing'
 
 export function SiteFooter() {
@@ -31,7 +32,15 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <p className="mt-12 border-t border-slate-200 pt-6 text-xs text-slate-500">
+        <p className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600">
+          <span>
+            Call or WhatsApp: <SupportPhone className="font-semibold text-slate-900 hover:text-brand-600" />
+          </span>
+          <span>
+            Email: <SupportEmail className="font-semibold text-slate-900 hover:text-brand-600" />
+          </span>
+        </p>
+        <p className="mt-8 border-t border-slate-200 pt-6 text-xs text-slate-500">
           © {new Date().getFullYear()} Abhyasi Matrimony. All rights reserved. All trademarks are the property of their
           respective owners.
         </p>

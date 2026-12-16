@@ -22,12 +22,12 @@ type ValidateTokenResponse = {
 
 export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const api = useApiClient()
-  const [{ token }] = useState<AuthState>(() => getAuthState())
-  const [status, setStatus] = useState<'checking' | 'valid' | 'invalid'>(() =>
-    token ? 'checking' : 'invalid',
-  )
+  // Start from 'checking' on both server and client so the first render matches;
+  // localStorage is only read after mount.
+  const [status, setStatus] = useState<'checking' | 'valid' | 'invalid'>('checking')
 
   useEffect(() => {
+    const { token } = getAuthState()
     if (!token) {
       setStatus('invalid')
       return
@@ -60,7 +60,7 @@ export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
     return () => {
       cancelled = true
     }
-  }, [api, token])
+  }, [api])
 
   if (status === 'checking') {
     return (

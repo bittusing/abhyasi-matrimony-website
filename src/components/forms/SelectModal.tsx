@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Button } from '../common/Button'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { CheckIcon, MagnifyingGlassIcon, XMarkIcon } from '@heroicons/react/24/outline'
+import { cn } from '../../lib/cn'
 
 type SelectModalProps = {
   title: string
@@ -11,95 +13,99 @@ type SelectModalProps = {
   searchable?: boolean
 }
 
-export const SelectModal = ({
-  title,
-  options,
-  isOpen,
-  selected,
-  onClose,
-  onConfirm,
-  searchable = true,
-}: SelectModalProps) => {
+/** A list is only worth searching when it does not fit on the screen. */
+const SEARCH_FROM = 9
+
+/** Pick one option from a list. Choosing an option saves it and closes the list. */
+export const SelectModal = ({ title, options, isOpen, selected, onClose, onConfirm, searchable = true }: SelectModalProps) => {
   const [query, setQuery] = useState('')
-  const [tempValue, setTempValue] = useState(selected ?? '')
+  const selectedRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (isOpen) {
-      setTempValue(selected ?? '')
-      setQuery('')
-    }
-  }, [isOpen, selected])
+    if (!isOpen) return
+    setQuery('')
+    selectedRef.current?.scrollIntoView({ block: 'center' })
+    const closeOnEscape = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen])
 
-  const filteredOptions = useMemo(() => {
-    if (!query) return options
-    return options.filter((option) =>
-      option.toLowerCase().includes(query.toLowerCase()),
-    )
-  }, [options, query])
+  const shown = useMemo(
+    () => options.filter((option) => option.toLowerCase().includes(query.trim().toLowerCase())),
+    [options, query],
+  )
 
   if (!isOpen) return null
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-        <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-        {searchable && (
-          <input
-            className="mt-4 w-full rounded-xl border border-slate-200 px-4 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500"
-            placeholder="Search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/50 sm:items-center sm:p-4"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="flex max-h-[80vh] w-full max-w-md flex-col rounded-t-2xl bg-white shadow-2xl sm:max-h-[70vh] sm:rounded-2xl"
+      >
+        <div className="flex items-center justify-between border-b border-slate-200 py-3 pl-5 pr-3">
+          <h3 className="font-display text-lg font-semibold text-slate-900">{title}</h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+          >
+            <XMarkIcon className="h-6 w-6" />
+          </button>
+        </div>
+        {searchable && options.length >= SEARCH_FROM && (
+          <label className="relative mx-5 mt-4 block">
+            <span className="sr-only">Search options</span>
+            <MagnifyingGlassIcon
+              className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500"
+              aria-hidden="true"
+            />
+            <input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search"
+              className="h-11 w-full rounded-lg border border-slate-300 pl-11 pr-4 text-[15px] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            />
+          </label>
         )}
-        <div className="mt-4 max-h-64 space-y-2 overflow-y-auto pr-2">
-          {filteredOptions.map((option) => (
-            <label
-              key={option}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-600"
-            >
-              <input
-                type="radio"
-                name={title}
-                value={option}
-                checked={tempValue === option}
-                onChange={() => setTempValue(option)}
-              />
-              {option}
-            </label>
-          ))}
-          {filteredOptions.length === 0 && (
-            <p className="py-6 text-center text-sm text-slate-400">
-              No options found
+        <div className="flex-1 overflow-y-auto p-3">
+          {shown.map((option) => {
+            const isSelected = option === selected
+            return (
+              <button
+                key={option}
+                ref={isSelected ? selectedRef : undefined}
+                type="button"
+                onClick={() => {
+                  onConfirm(option)
+                  onClose()
+                }}
+                className={cn(
+                  'flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-slate-100',
+                  isSelected ? 'font-semibold text-brand-700' : 'text-slate-800',
+                )}
+              >
+                {option}
+                {isSelected && <CheckIcon className="h-5 w-5" aria-label="Selected" />}
+              </button>
+            )
+          })}
+          {shown.length === 0 && (
+            <p className="py-8 text-center text-sm text-slate-600">
+              {options.length === 0 ? 'No options to choose from yet.' : `Nothing found for "${query}".`}
             </p>
           )}
         </div>
-        <div className="mt-6 flex items-center justify-end gap-3">
-          <button
-            type="button"
-            className="text-sm font-semibold text-slate-500 hover:text-slate-700"
-            onClick={() => {
-              setQuery('')
-              setTempValue(selected ?? '')
-              onClose()
-            }}
-          >
-            Cancel
-          </button>
-          <Button
-            size="md"
-            onClick={() => {
-              if (tempValue) {
-                onConfirm(tempValue)
-                setQuery('')
-                onClose()
-              }
-            }}
-          >
-            OK
-          </Button>
-        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
-

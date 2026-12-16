@@ -7,6 +7,7 @@ import { useCountryLookup } from '../hooks/useCountryLookup'
 import { useLookup } from '../hooks/useLookup'
 import { useApiClient } from '../hooks/useApiClient'
 import type { LookupOption, ProfileSearchPayload } from '../types/api'
+import { PageHeader } from '../components/member/PageHeader'
 
 type SelectFieldProps = {
   label: string
@@ -25,10 +26,10 @@ const SelectField = ({
   disabled,
   onChange,
 }: SelectFieldProps) => (
-  <label className="space-y-2 text-sm font-medium text-slate-700 dark:text-slate-200">
-    {label}
+  <label className="block space-y-2 text-sm font-medium text-slate-700">
+    <span className="block">{label}</span>
     <select
-      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/20 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:bg-slate-100"
       value={value}
       disabled={disabled}
       onChange={(event) => onChange(event.target.value)}
@@ -110,33 +111,33 @@ const MultiSelectField = ({
 
   return (
     <div ref={containerRef} className="space-y-2">
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</p>
+      <p className="text-sm font-medium text-slate-700">{label}</p>
       <button
         type="button"
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-left text-sm text-slate-900 transition hover:border-pink-300 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+        className="flex w-full items-center justify-between rounded-lg border border-slate-300 px-4 py-3 text-left text-sm text-slate-900 transition hover:border-pink-300 disabled:cursor-not-allowed disabled:bg-slate-100"
       >
-        <span className={values.length === 0 ? 'text-slate-400 dark:text-slate-500' : ''}>
+        <span className={values.length === 0 ? 'text-slate-400' : ''}>
           {displayText}
         </span>
         <ChevronDownIcon className="h-4 w-4 text-slate-400" />
       </button>
       {open && !disabled && (
-        <div className="z-20 mt-2 max-h-64 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-800">
-          <div className="border-b border-slate-200 p-2 dark:border-slate-700">
+        <div className="z-20 mt-2 max-h-64 w-full overflow-hidden rounded-lg border border-slate-300 bg-white shadow-xl">
+          <div className="border-b border-slate-200 p-2">
             <input
               type="text"
               autoFocus
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder={`Search ${label.toLowerCase()}...`}
-              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500/50 dark:border-slate-600 dark:bg-slate-900"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-pink-500 focus:outline-none focus:ring-1 focus:ring-pink-500/50"
             />
           </div>
           <div className="max-h-56 overflow-y-auto p-2">
             {filteredOptions.length === 0 && (
-              <p className="px-3 py-2 text-sm text-slate-400 dark:text-slate-500">No matches</p>
+              <p className="px-3 py-2 text-sm text-slate-400">No matches</p>
             )}
             {filteredOptions.map((option) => {
               const value = String(option.value)
@@ -144,7 +145,7 @@ const MultiSelectField = ({
               return (
                 <label
                   key={`${label}-${value}`}
-                  className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-700/50"
+                  className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
                 >
                   <input
                     type="checkbox"
@@ -226,7 +227,7 @@ export const SearchPage = () => {
     event.preventDefault()
     const cleanSuffix = profileSuffix.replace(/[^0-9]/g, '')
     if (!cleanSuffix) {
-      setProfileError('Please enter a valid HEARTS ID number.')
+      setProfileError('Enter the number from the profile ID.')
       return
     }
     setProfileError(null)
@@ -236,10 +237,10 @@ export const SearchPage = () => {
       const response = await api.get<SearchByProfileResponse>(`auth/searchByProfileID/${cleanSuffix}`)
       const clientId = response.filteredProfile?.clientID
       if (response.status === 'success' && clientId) {
-        navigate(`/dashboard/profile/${clientId}`)
+        navigate(`/profile/${clientId}`)
         return
       }
-      const message = response.message || 'Profile not found. Please verify the HEARTS ID.'
+      const message = response.message || 'No profile has this ID. Please check the number.'
       setProfileError(message)
     } catch (error) {
       const message =
@@ -351,7 +352,7 @@ export const SearchPage = () => {
 
     setAdvancedError(null)
     setProfileError(null)
-    navigate('/dashboard/search/results', { state: { filters: payload } })
+    navigate('/search/results', { state: { filters: payload } })
   }
 
   const handleClear = () => {
@@ -380,36 +381,29 @@ export const SearchPage = () => {
   const isLookupLoading = loading || countryLoading
 
   return (
-    <section className="space-y-8">
-      <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">
-          Search Profiles
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Search by Hearts ID or use advanced filters to find the right match.
-        </p>
-      </header>
+    <section className="space-y-4">
+      <PageHeader title="Search" subtitle="Open a profile by its ID, or choose filters." />
 
       <form
         onSubmit={handleProfileSearch}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        className="rounded-2xl bg-white p-5 shadow-sm sm:p-6"
       >
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Search By Profile ID</h2>
-        <p className="mb-4 text-sm text-slate-500 dark:text-slate-400">
-          Enter a HEARTS ID to jump directly to a profile.
+        <h2 className="font-display text-lg font-semibold text-slate-900">Search by profile ID</h2>
+        <p className="mb-4 text-sm text-slate-500">
+          You can find the ID below the name on every profile.
         </p>
-        <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[2fr_1fr]">
           <div className="space-y-2">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-200">Profile ID</p>
-            <div className="flex overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-700">
-              <span className="bg-slate-100 px-4 py-3 text-sm font-semibold tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                HEARTS-
+            <p className="text-sm font-medium text-slate-700">Profile ID</p>
+            <div className="flex overflow-hidden rounded-lg border border-slate-300">
+              <span className="bg-slate-100 px-4 py-3 text-sm font-semibold tracking-wide text-slate-600">
+                ABH-
               </span>
               <input
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
-                className="flex-1 border-0 px-4 py-3 text-sm text-slate-900 focus:outline-none dark:bg-slate-900 dark:text-white"
+                className="min-w-0 flex-1 border-0 px-4 py-3 text-sm text-slate-900 focus:outline-none"
                 placeholder="123456"
                 value={profileSuffix}
                 onChange={(event) => setProfileSuffix(event.target.value.replace(/[^0-9]/g, ''))}
@@ -427,11 +421,11 @@ export const SearchPage = () => {
 
       <form
         onSubmit={handleAdvancedSearch}
-        className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        className="rounded-2xl bg-white p-5 shadow-sm sm:p-6"
       >
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Advanced Search</h2>
-        <p className="mb-6 text-sm text-slate-500 dark:text-slate-400">
-          Combine multiple filters to narrow down your results.
+        <h2 className="font-display text-lg font-semibold text-slate-900">Search with filters</h2>
+        <p className="mb-6 text-sm text-slate-500">
+          Choose one or more.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
           <SelectField
@@ -536,9 +530,9 @@ export const SearchPage = () => {
 
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
           <Button type="button" variant="ghost" onClick={handleClear}>
-            Clear All
+            Clear all
           </Button>
-          <Button type="submit">Search Profiles</Button>
+          <Button type="submit">Show profiles</Button>
         </div>
       </form>
     </section>

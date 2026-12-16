@@ -1,119 +1,55 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { useLocation } from '@/lib/router'
 import { useApiClient } from './useApiClient'
 
-export type NotificationCounts = {
-  interestReceived: number
-  interestSent: number
-  unlockedProfiles: number
-  iDeclined: number
-  theyDeclined: number
-  shortlisted: number
-  ignored: number
-  blocked: number
-  total: number
-}
+const lists = [
+  'interestReceived',
+  'accepted',
+  'acceptedByMe',
+  'interestSent',
+  'unlockedProfiles',
+  'iDeclined',
+  'theyDeclined',
+  'shortlisted',
+  'ignored',
+  'blocked',
+] as const
 
-type NotificationCountResponse = {
-  code: string
-  status: string
-  message: string
-  notificationCount?: number
-  shortlistedProfilesData?: unknown[]
-  ignoreListData?: unknown[]
-  filteredProfiles?: unknown[]
-}
+export type ActivityList = (typeof lists)[number]
+type Counts = Record<ActivityList, number>
 
+const zeros = Object.fromEntries(lists.map((key) => [key, 0])) as Counts
+
+/**
+ * Profiles in each activity list (`totals`), how many the member has not seen yet (`counts`) and unread chat
+ * messages. Refreshed on every page change.
+ */
 export const useNotificationCounts = () => {
   const { get } = useApiClient()
-  const [counts, setCounts] = useState<NotificationCounts>({
-    interestReceived: 0,
-    interestSent: 0,
-    unlockedProfiles: 0,
-    iDeclined: 0,
-    theyDeclined: 0,
-    shortlisted: 0,
-    ignored: 0,
-    blocked: 0,
-    total: 0,
-  })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [totals, setTotals] = useState(zeros)
+  const [counts, setCounts] = useState({ ...zeros, total: 0 })
 
-  const fetchCounts = useCallback(async () => {
+  const [unreadMessages, setUnreadMessages] = useState(0)
+  const { pathname } = useLocation()
+
+  const refetch = useCallback(async () => {
     try {
-      setLoading(true)
-      setError(null)
-
-      const [
-        interestReceivedRes,
-        interestSentRes,
-        unlockedRes,
-        iDeclinedRes,
-        theyDeclinedRes,
-        shortlistedRes,
-        ignoredRes,
-        blockedRes,
-      ] = await Promise.all([
-        get<NotificationCountResponse>('interest/getInterests'),
-        get<NotificationCountResponse>('dashboard/getMyInterestedProfiles'),
-        get<NotificationCountResponse>('dashboard/getMyUnlockedProfiles'),
-        get<NotificationCountResponse>('dashboard/getMyDeclinedProfiles'),
-        get<NotificationCountResponse>('dashboard/getUsersWhoHaveDeclinedMe'),
-        get<NotificationCountResponse>('dashboard/getMyShortlistedProfiles'),
-        get<NotificationCountResponse>('dashboard/getAllIgnoredProfiles'),
-        get<NotificationCountResponse>('dashboard/getMyBlockedProfiles'),
-      ])
-
-      // Get notification count (unseen count) from response
-      const getNotificationCount = (res: NotificationCountResponse | unknown[]): number => {
-        if (Array.isArray(res)) {
-          return 0 // Array response doesn't have notification count
-        }
-        // Use notificationCount field which represents unseen/new notifications
-        return res.notificationCount ?? 0
-      }
-
-      const newCounts: NotificationCounts = {
-        interestReceived: getNotificationCount(interestReceivedRes),
-        interestSent: getNotificationCount(interestSentRes),
-        unlockedProfiles: getNotificationCount(unlockedRes),
-        iDeclined: getNotificationCount(iDeclinedRes),
-        theyDeclined: getNotificationCount(theyDeclinedRes),
-        shortlisted: getNotificationCount(shortlistedRes),
-        ignored: getNotificationCount(ignoredRes),
-        blocked: getNotificationCount(blockedRes),
-        total: 0,
-      }
-
-      newCounts.total =
-        newCounts.interestReceived +
-        newCounts.interestSent +
-        newCounts.unlockedProfiles +
-        newCounts.iDeclined +
-        newCounts.theyDeclined +
-        newCounts.shortlisted +
-        newCounts.ignored +
-        newCounts.blocked
-
-      setCounts(newCounts)
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to fetch notification counts'
-      setError(errorMessage)
-      console.error('Error fetching notification counts:', err)
-    } finally {
-      setLoading(false)
+      const response = await get<{ totals: Counts; unseen: Counts }>('dashboard/activityCounts')
+      const unseen = { ...zeros, ...response.unseen }
+      setTotals({ ...zeros, ...response.totals })
+      // The bell counts only what other members did.
+      setCounts({ ...unseen, total: unseen.interestReceived + unseen.accepted })
+    } catch {
+      // Keep the last known numbers; they are only a hint
     }
   }, [get])
 
   useEffect(() => {
-    fetchCounts()
-  }, [fetchCounts])
+    void refetch()
+    get<{ data: { unreadCount: number } }>('chat/unreadCount')
+      .then(({ data }) => setUnreadMessages(data.unreadCount))
+      .catch(() => undefined)
+  }, [refetch, get, pathname])
 
-  return {
-    counts,
-    loading,
-    error,
-    refetch: fetchCounts,
-  }
+  return { counts, totals, unreadMessages, refetch }
 }
-

@@ -1,3 +1,4 @@
+import { apiBaseUrl, photoUrl } from '@/lib/backendUrl'
 import { useEffect, useState } from 'react'
 import { useNavigate } from '@/lib/router'
 import { Button } from '../components/common/Button'
@@ -6,6 +7,7 @@ import { useApiClient } from '../hooks/useApiClient'
 import { useUpdateLastActiveScreen } from '../hooks/useUpdateLastActiveScreen'
 import { useUserProfile } from '../hooks/useUserProfile'
 import { showToast } from '../utils/toast'
+import { RegistrationStep } from '../components/forms/RegistrationStep'
 
 type GetUserResponse = {
   code: string
@@ -36,7 +38,6 @@ export const AboutYouPage = () => {
   const [uploadPreview, setUploadPreview] = useState<string>('')
   const [uploadingImage, setUploadingImage] = useState(false)
   const [uploadError, setUploadError] = useState<string | null>(null)
-  const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backendapp.connectingheart.co.in/').replace(/\/$/, '')
 
   useEffect(() => {
     const checkScreenName = async () => {
@@ -45,15 +46,15 @@ export const AboutYouPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
             underverification: '/under-verification',
-            dashboard: '/dashboard',
+            dashboard: '/matches',
           }
 
           if (screenName !== 'aboutyou' && routeMap[screenName]) {
@@ -146,12 +147,9 @@ export const AboutYouPage = () => {
         }
         
         if (fileId && userId) {
-          const imageBaseUrl = 'https://backendapp.connectingheart.co.in'
-          const uploadedUrl = `${imageBaseUrl}/api/profile/file/${userId}/${fileId}`
-          
           setFormData((prev) => ({
             ...prev,
-            profilePic: uploadedUrl,
+            profilePic: photoUrl(userId, fileId, 480),
             profilePicName: selectedFile.name,
           }))
           
@@ -220,35 +218,26 @@ export const AboutYouPage = () => {
   }
 
   const handleSkip = () => {
-    navigate('/dashboard', { replace: true })
+    navigate('/matches', { replace: true })
   }
 
   if (profileLoading) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f8f2ff] to-white">
-        <div className="rounded-3xl bg-white/90 px-8 py-12 text-center shadow-2xl">Loading...</div>
+      <section className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="rounded-2xl bg-white px-8 py-12 text-center shadow-sm">Loading...</div>
       </section>
     )
   }
 
   return (
-    <section className="min-h-screen bg-gradient-to-b from-[#f8f2ff] via-white to-white py-10">
-      <div className="mx-auto w-full max-w-2xl rounded-[32px] bg-white/95 p-8 shadow-[0_25px_70px_rgba(67,56,202,0.15)]">
-        <div className="space-y-4 text-center">
-          <div className="h-2 rounded-full bg-slate-100">
-            <div className="h-full w-[100%] rounded-full bg-gradient-to-r from-[#ff4f8b] to-[#ffa0d2]" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-500">
-              Step 7 of 7
-            </p>
-            <h1 className="text-2xl font-semibold text-slate-900">About you</h1>
-            <p className="text-sm text-slate-500">Complete your profile by adding a photo and a short bio.</p>
-          </div>
-        </div>
+    <RegistrationStep
+      step={7}
+      title="Photo and introduction"
+      subtitle="Profiles with a clear photo get more replies."
+    >
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 p-6 text-center">
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6 text-center">
             <p className="mb-3 text-sm font-medium text-slate-600">
               Profile picture <span className="text-red-500">*</span>
             </p>
@@ -306,18 +295,17 @@ export const AboutYouPage = () => {
             </button> */}
             <button
               type="button"
-              className="text-sm font-semibold text-slate-500 hover:text-slate-700"
-              onClick={() => navigate('/dashboard/partnerpreferences', { replace: true })}
+              className="min-h-11 px-3 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              onClick={() => navigate('/register/familydetails', { replace: true })}
             >
               ← Back
             </button>
           </div>
         </form>
-      </div>
 
       {uploadModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl">
             <h3 className="text-lg font-semibold text-slate-900">Image Upload</h3>
             <div className="mt-4 flex flex-col items-center gap-3">
               {uploadPreview ? (
@@ -353,6 +341,6 @@ export const AboutYouPage = () => {
           </div>
         </div>
       )}
-    </section>
+    </RegistrationStep>
   )
 }

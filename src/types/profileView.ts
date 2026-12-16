@@ -5,6 +5,8 @@ export type ProfileDetailResponse = {
   data: ProfileDetailData
 }
 
+export type InterestStatus = 'new' | 'accept' | 'reject'
+
 export type ProfileDetailData = {
   miscellaneous: {
     country: string
@@ -22,9 +24,16 @@ export type ProfileDetailData = {
     }>
     clientID: string
     isUnlocked: boolean
+    isBlocked?: boolean
     isMembershipActive: boolean
+    isVerified?: boolean
+    goldBadge?: boolean
     isShortlisted: boolean
     isIgnored?: boolean
+    displayName?: string | null
+    lastActiveAt?: string
+    sentInterest?: InterestStatus | null
+    receivedInterest?: InterestStatus | null
   }
   basic: {
     cast?: string
@@ -125,32 +134,3 @@ export type ProfileDetailData = {
   }>
   matchPercentage?: string
 }
-
-// User data response
-export type UserDataResponse = {
-  code: string
-  status: string
-  message: string
-  data: {
-    _id: string
-    phoneNumber: string
-    countryCode: string
-    email: string
-    name: string
-    heartsId: number
-    profilePic?: Array<{
-      s3Link: string
-      id: string
-      primary: boolean
-    }>
-    gender: string
-    isVerified: boolean
-    planName?: string
-    memberShipExpiryDate?: string | null
-    membershipStartDate?: string | null
-    shortlistedProfiles?: string[]
-    unlockedProfiles?: string[]
-    visitors?: string[]
-  }
-}
-

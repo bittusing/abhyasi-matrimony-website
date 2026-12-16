@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useNavigate } from '@/lib/router'
 import { ChatBubbleLeftRightIcon } from '@heroicons/react/24/outline'
 import { useChat } from '../../hooks/useChat'
-import { CreditModal } from './CreditModal'
+import { ConfirmModal } from '../forms/ConfirmModal'
 import { showToast } from '../../utils/toast'
 
 type ChatButtonProps = {
@@ -22,89 +22,26 @@ export const ChatButton: React.FC<ChatButtonProps> = ({
 }) => {
   const navigate = useNavigate()
   const { checkEligibility } = useChat()
-  const [showModal, setShowModal] = useState(false)
   const [checking, setChecking] = useState(false)
+  const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null)
 
-  const handleChatClick = async (e?: React.MouseEvent) => {
-    e?.stopPropagation()
+  const handleChatClick = async (e: React.MouseEvent) => {
+    e.stopPropagation()
     setChecking(true)
-    
-    try {
-      const eligibility = await checkEligibility(userId)
-      
-      if (!eligibility) {
-        showToast('Failed to check eligibility', 'error')
-        return
-      }
+    const eligibility = await checkEligibility(userId)
+    setChecking(false)
 
-      if (!eligibility.canChat) {
-        showToast('You need an active membership to chat. Please upgrade your plan.', 'error')
-        return
-      }
-
-      // Show modal if credit required and not already initiated
-      if (eligibility.creditRequired && !eligibility.alreadyInitiated) {
-        setShowModal(true)
-      } else {
-        // Open chat directly
-        openChat()
-      }
-    } catch (error) {
-      showToast('Failed to check eligibility', 'error')
-    } finally {
-      setChecking(false)
+    if (!eligibility) {
+      showToast('Could not open the chat. Please try again.', 'error')
+    } else if (eligibility.canChat) {
+      navigate(`/messages/${userId}?name=${encodeURIComponent(userName)}`)
+    } else {
+      setUpgradeMessage(
+        eligibility.reason === 'not_in_plan'
+          ? 'Your current plan does not include starting a chat. You can still reply to anyone who writes to you.'
+          : 'You need a plan to start a chat. Replying to someone who writes to you is always free.',
+      )
     }
-  }
-
-  const openChat = () => {
-    navigate(`/dashboard/chat/${userId}?name=${encodeURIComponent(userName)}`)
-  }
-
-  const handleConfirm = () => {
-    setShowModal(false)
-    openChat()
-  }
-
-  if (children) {
-    // Custom render with children
-    return (
-      <>
-        <button
-          onClick={handleChatClick}
-          disabled={checking}
-          className={className}
-        >
-          {children}
-        </button>
-        <CreditModal
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-          onConfirm={handleConfirm}
-          userName={userName}
-        />
-      </>
-    )
-  }
-
-  if (variant === 'icon') {
-    return (
-      <>
-        <button
-          onClick={handleChatClick}
-          disabled={checking}
-          className={`p-2 rounded-full hover:bg-gray-100 transition-colors disabled:opacity-50 ${className}`}
-          title="Chat"
-        >
-          <ChatBubbleLeftRightIcon className="w-6 h-6 text-gray-700" />
-        </button>
-        <CreditModal
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-          onConfirm={handleConfirm}
-          userName={userName}
-        />
-      </>
-    )
   }
 
   return (
@@ -112,16 +49,33 @@ export const ChatButton: React.FC<ChatButtonProps> = ({
       <button
         onClick={handleChatClick}
         disabled={checking}
-        className={`flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+        title={variant === 'icon' ? 'Chat' : undefined}
+        className={
+          children
+            ? className
+            : variant === 'icon'
+              ? `p-2 rounded-full hover:bg-gray-100 transition-colors disabled:opacity-50 ${className}`
+              : `flex items-center gap-2 px-4 py-2 bg-brand-600 text-white rounded-lg hover:bg-brand-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${className}`
+        }
       >
-        <ChatBubbleLeftRightIcon className="w-5 h-5" />
-        <span>{checking ? 'Checking...' : 'Chat'}</span>
+        {children ??
+          (variant === 'icon' ? (
+            <ChatBubbleLeftRightIcon className="w-6 h-6 text-gray-700" />
+          ) : (
+            <>
+              <ChatBubbleLeftRightIcon className="w-5 h-5" />
+              <span>{checking ? 'Checking...' : 'Chat'}</span>
+            </>
+          ))}
       </button>
-      <CreditModal
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-        onConfirm={handleConfirm}
-        userName={userName}
+      <ConfirmModal
+        open={upgradeMessage !== null}
+        title={`Start a chat with ${userName}`}
+        description={upgradeMessage ?? ''}
+        cancelLabel="Not now"
+        confirmLabel="View plans"
+        onCancel={() => setUpgradeMessage(null)}
+        onConfirm={() => navigate('/membership')}
       />
     </>
   )

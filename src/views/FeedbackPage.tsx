@@ -4,6 +4,7 @@ import { StarIcon } from '@heroicons/react/24/solid'
 import { StarIcon as StarOutlineIcon } from '@heroicons/react/24/outline'
 import { Button } from '../components/common/Button'
 import { useApiClient } from '../hooks/useApiClient'
+import { PageHeader } from '../components/member/PageHeader'
 
 type FeedbackResponse = {
   code: string
@@ -42,7 +43,7 @@ export const FeedbackPage = () => {
         setSuccess(true)
         // Redirect to dashboard after a brief delay
         setTimeout(() => {
-          navigate('/dashboard', { replace: true })
+          navigate('/matches', { replace: true })
         }, 1500)
       } else {
         throw new Error(response.message || 'Failed to submit feedback')
@@ -55,20 +56,16 @@ export const FeedbackPage = () => {
   }
 
   return (
-    <section className="space-y-8">
-      <header className="text-center">
-        <h1 className="font-display text-4xl font-semibold text-slate-900 dark:text-white">
-          Feedback
-        </h1>
-      </header>
+    <section>
+      <PageHeader title="Give feedback" subtitle="Tell us what works and what we should improve." />
 
-      <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-8">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <div className="space-y-4 text-center">
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-slate-900">
               Rate Your Experience
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300">Your Voice, Our Growth</p>
+            <p className="text-sm text-slate-600">Your Voice, Our Growth</p>
             <div className="flex justify-center gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -90,29 +87,29 @@ export const FeedbackPage = () => {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <label className="block space-y-2">
-            <span className="text-sm font-semibold text-slate-900 dark:text-white">Comment</span>
+            <span className="text-sm font-semibold text-slate-900">Comment</span>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Comment"
               rows={6}
-              className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 placeholder-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
             />
           </label>
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center dark:border-red-800 dark:bg-red-900/20">
-            <p className="text-sm font-medium text-red-600 dark:text-red-400">{error}</p>
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-center">
+            <p className="text-sm font-medium text-red-600">{error}</p>
           </div>
         )}
 
         {success && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center dark:border-emerald-800 dark:bg-emerald-900/20">
-            <p className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
-              Thank you for your feedback! Redirecting to dashboard...
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center">
+            <p className="text-sm font-medium text-emerald-600">
+              Thank you for your feedback! Taking you back to your matches…
             </p>
           </div>
         )}

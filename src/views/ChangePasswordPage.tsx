@@ -4,6 +4,7 @@ import { Button } from '../components/common/Button'
 import { TextInput } from '../components/forms/TextInput'
 import { Toast } from '../components/common/Toast'
 import { useChangePassword } from '../hooks/useChangePassword'
+import { PageHeader } from '../components/member/PageHeader'
 
 const initialFormState = {
   currentPassword: '',
@@ -74,39 +75,11 @@ export const ChangePasswordPage = () => {
 
   return (
     <>
-      <section className="space-y-8">
-        <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.4em] text-slate-400">Security</p>
-              <h1 className="mt-2 font-display text-3xl font-semibold text-slate-900 dark:text-white">
-                Change Password
-              </h1>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                Keep your account protected. Use a strong password that includes a combination of
-                letters, numbers, and special characters.
-              </p>
-            </div>
-            <div className="flex h-32 w-full items-center justify-center rounded-2xl bg-gradient-to-br from-pink-100 to-rose-100 dark:from-pink-900/20 dark:to-rose-900/20 lg:w-60">
-              <svg
-                className="h-16 w-16 text-pink-500 dark:text-pink-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                />
-              </svg>
-            </div>
-          </div>
-        </header>
+      <section>
+        <PageHeader title="Change password" />
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-5 rounded-2xl bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="relative">
           <TextInput
@@ -121,7 +94,7 @@ export const ChangePasswordPage = () => {
             <button
               type="button"
               onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-              className="absolute right-4 top-[38px] text-slate-400 transition hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+              className="absolute right-1.5 top-[31px] flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:text-slate-800"
               aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
             >
               {showCurrentPassword ? (
@@ -145,7 +118,7 @@ export const ChangePasswordPage = () => {
             <button
               type="button"
               onClick={() => setShowNewPassword(!showNewPassword)}
-              className="absolute right-4 top-[38px] text-slate-400 transition hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+              className="absolute right-1.5 top-[31px] flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:text-slate-800"
               aria-label={showNewPassword ? 'Hide password' : 'Show password'}
             >
               {showNewPassword ? (
@@ -169,7 +142,7 @@ export const ChangePasswordPage = () => {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-[38px] text-slate-400 transition hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300"
+                className="absolute right-1.5 top-[31px] flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition hover:text-slate-800"
                 aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
               >
                 {showConfirmPassword ? (
@@ -186,7 +159,7 @@ export const ChangePasswordPage = () => {
           </Button>
         </form>
       </section>
-      <div className="pointer-events-none fixed top-6 right-6 z-50 space-y-3">
+      <div className="pointer-events-none fixed inset-x-4 top-4 z-[100] space-y-3 sm:left-auto sm:right-6 sm:top-6 sm:w-80">
         {toasts.map((toast) => (
           <Toast
             key={toast.id}

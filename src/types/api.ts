@@ -7,6 +7,9 @@ export type ApiProfileResponse = {
   shortlistedProfilesData?: ApiProfile[]
   ignoreListData?: ApiProfile[]
   notificationCount?: number
+  /** All profiles in the list, not only those on this page */
+  total?: number
+  hasMore?: boolean
 }
 
 export type ApiProfile = {
@@ -27,7 +30,25 @@ export type ApiProfile = {
     _id: string
   }>
   isMembershipActive?: boolean
+  isVerified?: boolean
+  goldBadge?: boolean
   isShortlisted?: boolean
+  isIgnored?: boolean
+  sentInterest?: 'new' | 'accept' | 'reject' | null
+  isPaid?: boolean
+  displayName?: string | null
+  lastActiveAt?: string
+  joinedAt?: string
+  labels?: {
+    caste?: string
+    city?: string
+    state?: string
+    income?: string
+    occupation?: string
+    qualification?: string
+    maritalStatus?: string
+    managedBy?: string
+  }
 }
 
 export type LookupOption<TValue = string> = {

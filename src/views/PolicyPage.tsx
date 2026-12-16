@@ -1,60 +1,49 @@
+import { SupportEmail, SupportPhone } from '../context/SiteSettingsContext'
+
 const policies = [
   {
-    title: 'Data privacy',
-    body:
-      'All personally identifiable information is encrypted at rest. Phone numbers, documents, and chat transcripts stay hidden until both parties consent to share.',
+    title: 'Your data',
+    body: 'Your phone number and email stay hidden until a member opens them with their plan. The ID proof that you upload is seen only by our verification team.',
   },
   {
     title: 'Profile verification',
-    body:
-      'We follow a three-layer KYC process (ID proof, selfie video, and human review). Suspicious profiles are auto-flagged and escalated to the trust & safety pod.',
+    body: 'Our team checks every new profile and its Heartfulness ID before other members can see it. Members in India can also verify with Aadhaar and get a Verified badge.',
   },
   {
-    title: 'Payment & refunds',
-    body:
-      'Membership charges (₹499 / ₹799 / ₹999) unlock platform-wide access for their duration. Direct course or feature purchases stay active for one year, aligned with monetization rules shared earlier.',
+    title: 'Plans and payments',
+    body: 'Registering, searching and sending interests is free. The price of every plan is shown before you choose it, and nothing is charged for a free plan.',
   },
   {
-    title: 'Community standards',
-    body:
-      'Respectful, harassment-free communication is mandatory. Report buttons are embedded across the product and route directly to moderators within 6 hours.',
+    title: 'Respect for each other',
+    body: 'Abhyasi Matrimony is only for people who want to marry. Harassment, false information and requests for money are not allowed, and such profiles are removed.',
+  },
+  {
+    title: 'You are in control',
+    body: 'You can ignore or block any member, edit your profile whenever you like, and delete your account from the menu.',
+  },
+  {
+    title: 'Stay safe',
+    body: 'Meet in a public place, tell your family, and never send money to someone you met here. Tell us about anything that worries you.',
   },
 ]
 
 export const PolicyPage = () => (
-  <section className="section-shell space-y-10">
-    <div className="space-y-4 text-center">
-      <p className="pill mx-auto">Policies & trust</p>
-      <h1 className="font-display text-4xl font-semibold text-slate-900 dark:text-white">
-        Transparent, human-centered safeguards.
-      </h1>
-      <p className="text-base text-slate-600 dark:text-slate-300">
-        These summaries mirror the AbhyasiMatrimony policy flow. Swap this static
-        content with markdown pulled from your CMS/API after integration.
-      </p>
-    </div>
-    <div className="grid gap-6 md:grid-cols-2">
+  <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
+    <h1 className="text-center font-display text-4xl font-semibold text-slate-900">Policies and safety</h1>
+    <p className="mx-auto mt-4 max-w-2xl text-center text-slate-600">
+      How we keep Abhyasi Matrimony safe and respectful for every family.
+    </p>
+    <div className="mt-10 grid gap-5 md:grid-cols-2">
       {policies.map((policy) => (
-        <article key={policy.title} className="glass-panel space-y-3 text-left">
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-            {policy.title}
-          </h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            {policy.body}
-          </p>
+        <article key={policy.title} className="rounded-2xl border border-slate-200 bg-white p-6">
+          <h2 className="text-lg font-semibold text-slate-900">{policy.title}</h2>
+          <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{policy.body}</p>
         </article>
       ))}
     </div>
-    <div className="glass-panel space-y-3 text-sm text-slate-500 dark:text-slate-300">
-      <p>
-        Need edits or legal copy approval? Drop a note to{' '}
-        <a className="font-semibold text-brand-500" href="mailto:legal@connectingheart.co">
-          legal@connectingheart.co
-        </a>
-        . We keep UI static until we fetch policy sections from the backend CMS
-        via the shared API hook.
-      </p>
-    </div>
+    <p className="mt-10 text-center text-slate-600">
+      Questions or a problem to report? Write to <SupportEmail className="font-semibold text-brand-700" /> or call{' '}
+      <SupportPhone className="font-semibold text-brand-700" />.
+    </p>
   </section>
 )
-

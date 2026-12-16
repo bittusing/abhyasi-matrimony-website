@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Button } from '../components/common/Button'
 import { useDeleteProfile } from '../hooks/useDeleteProfile'
+import { PageHeader } from '../components/member/PageHeader'
 
 type ToastVariant = 'success' | 'error'
 
@@ -73,30 +74,22 @@ export const DeleteProfilePage = () => {
 
   return (
     <>
-      <section className="space-y-8">
-        <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">
-            Delete Profile
-          </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            This will permanently remove your account at Abhyasi Matrimony. Let us know why before you
-            proceed.
-          </p>
-        </header>
+      <section>
+        <PageHeader title="Delete profile" subtitle="This permanently removes your account. Please tell us why." />
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-6 rounded-2xl bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="space-y-3">
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+            <p className="text-sm font-semibold text-slate-800">
               Why are you deleting your profile?
             </p>
             <div className="space-y-3">
               {reasons.map((reason) => (
                 <label
                   key={reason.id}
-                  className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 transition hover:border-pink-200 dark:border-slate-700 dark:text-slate-200"
+                  className="flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-700 transition hover:border-pink-200"
                 >
                   <input
                     type="radio"
@@ -115,7 +108,7 @@ export const DeleteProfilePage = () => {
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-800 dark:text-slate-100" htmlFor="delete-comment">
+            <label className="block text-sm font-semibold text-slate-800" htmlFor="delete-comment">
               Additional comments (optional)
             </label>
             <textarea
@@ -125,17 +118,17 @@ export const DeleteProfilePage = () => {
               onChange={(event) => setComment(event.target.value)}
               maxLength={300}
               rows={3}
-              className="w-full rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-inner focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
               placeholder="Share any feedback that could help us improve."
             />
             {selectedReasonLabel && (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-slate-500">
                 Selected reason: {selectedReasonLabel}
               </p>
             )}
           </div>
 
-          <div className="rounded-2xl bg-rose-50 px-4 py-3 text-xs text-rose-700 dark:bg-rose-500/10 dark:text-rose-200">
+          <div className="rounded-2xl bg-rose-50 px-4 py-3 text-xs text-rose-700">
             Deleting your profile clears matches, chat history, and access to premium benefits. This action cannot be
             undone.
           </div>
@@ -153,7 +146,7 @@ export const DeleteProfilePage = () => {
       </section>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-50">
+        <div className="fixed inset-x-4 bottom-24 z-50 sm:left-auto sm:right-6 lg:bottom-6">
           <div
             role="status"
             aria-live="polite"
@@ -170,7 +163,7 @@ export const DeleteProfilePage = () => {
             <button
               type="button"
               onClick={() => setToast(null)}
-              className="rounded-full p-1 text-white/80 transition hover:bg-white/20 hover:text-white"
+              className="-m-2 flex h-9 w-9 items-center justify-center rounded-full text-lg text-white/80 transition hover:bg-white/20 hover:text-white"
               aria-label="Close notification"
             >
               ×

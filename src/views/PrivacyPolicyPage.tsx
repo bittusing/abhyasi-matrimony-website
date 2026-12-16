@@ -1,3 +1,5 @@
+import { SupportEmail } from '../context/SiteSettingsContext'
+
 type DetailList = {
   title?: string
   description: string
@@ -116,7 +118,7 @@ const childSafetyContent: DetailList[] = [
   },
   {
     title: 'Monitoring and Reporting',
-    description: 'We encourage users to report profiles suspected to belong to minors, any form of exploitation or abuse, and suspicious or unsafe behavior. Reports can be submitted via the platform or by emailing: connectinghearts.helpdesk@gmail.com',
+    description: 'We encourage users to report profiles suspected to belong to minors, any form of exploitation or abuse, and suspicious or unsafe behavior. Reports can be submitted via the platform or by email to our support desk (see Contact Us below).',
   },
   {
     title: 'Zero Tolerance Policy',
@@ -131,150 +133,146 @@ const childSafetyContent: DetailList[] = [
 export const PrivacyPolicyPage = () => {
   return (
     <section className="space-y-8">
-      <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">
+      <header className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+        <h1 className="font-display text-3xl font-semibold text-slate-900">
           Privacy Policy
         </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-2 text-sm text-slate-600">
           Your privacy matters to us. This policy explains what we collect, how we use it, and the
           controls you have while using Abhyasi Matrimony.
         </p>
       </header>
 
-      <article className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+      <article className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">
           What information does Abhyasi Matrimony collect?
         </h2>
-        <div className="space-y-4 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <div className="space-y-4 text-sm leading-relaxed text-slate-600">
           {collectedInformation.map((item) => (
             <div key={item.title ?? item.description}>
-              {item.title && <p className="font-semibold text-slate-900 dark:text-white">{item.title}</p>}
+              {item.title && <p className="font-semibold text-slate-900">{item.title}</p>}
               <p>{item.description}</p>
             </div>
           ))}
         </div>
       </article>
 
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">
           Information you provide to avail the service
         </h2>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {serviceEnrollmentDetails.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Information not directly submitted by you</h2>
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">Information not directly submitted by you</h2>
         {indirectInformation.map((item) => (
           <div key={item.title}>
-            <p className="font-semibold text-slate-900 dark:text-white">{item.title}</p>
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.description}</p>
+            <p className="font-semibold text-slate-900">{item.title}</p>
+            <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
           </div>
         ))}
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           In addition, we may receive supporting details about you from external sources to comply with security,
           compliance, and fraud-prevention requirements.
         </p>
       </article>
 
-      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">How we use collected information</h2>
-        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">How we use collected information</h2>
+        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {usagePurposes.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">With whom we share your information</h2>
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">With whom we share your information</h2>
         {sharingPractices.map((item) => (
           <div key={item.title}>
-            <p className="font-semibold text-slate-900 dark:text-white">{item.title}</p>
-            <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.description}</p>
+            <p className="font-semibold text-slate-900">{item.title}</p>
+            <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
           </div>
         ))}
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           We do not sell or trade your personal data. Sharing occurs only as described above or when you are expressly
           informed and provide consent.
         </p>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">How to access or control your information</h2>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">How to access or control your information</h2>
+        <p className="text-sm leading-relaxed text-slate-600">
           Manage your information directly from your account dashboard. EU members and other applicable jurisdictions
           may exercise the following rights:
         </p>
         <div className="space-y-3">
           {privacyRights.map((item) => (
             <div key={item.title}>
-              <p className="font-semibold text-slate-900 dark:text-white">{item.title}</p>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.description}</p>
+              <p className="font-semibold text-slate-900">{item.title}</p>
+              <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
             </div>
           ))}
         </div>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           To protect all members, we may request proof of identity before honoring privacy requests.
         </p>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">How we secure your information</h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">How we secure your information</h2>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
           {securityHighlights.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           Have questions about security? Reach us at{' '}
-          <a className="text-pink-600 underline dark:text-pink-400" href="mailto:connectinghearts.helpdesk@gmail.com">
-            connectinghearts.helpdesk@gmail.com
-          </a>
+          <SupportEmail className="text-brand-600 underline" />
           .
         </p>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Child Safety and Protection</h2>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">Child Safety and Protection</h2>
+        <p className="text-sm leading-relaxed text-slate-600">
           Abhyasi Matrimony is committed to maintaining a safe and secure environment, especially for the protection of minors.
         </p>
         <div className="space-y-3">
           {childSafetyContent.map((item) => (
             <div key={item.title}>
-              <p className="font-semibold text-slate-900 dark:text-white">{item.title}</p>
-              <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">{item.description}</p>
+              <p className="font-semibold text-slate-900">{item.title}</p>
+              <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
             </div>
           ))}
         </div>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">How long we keep your information</h2>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">How long we keep your information</h2>
+        <p className="text-sm leading-relaxed text-slate-600">
           We retain personal information only for as long as you maintain an account and as required by applicable laws.
           When you delete your profile, we delete or anonymize associated data unless retention is necessary to comply
           with legal obligations, prevent fraud, resolve disputes, enforce agreements, or support business operations.
         </p>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           Aggregated insights may be used to improve our services, but they no longer identify you personally.
         </p>
       </article>
 
-      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Contact Us</h2>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+      <article className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-slate-900">Contact Us</h2>
+        <p className="text-sm leading-relaxed text-slate-600">
           If you have any questions about this Privacy Policy or how your data is handled, please contact:
         </p>
-        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-slate-600">
           📧{' '}
-          <a className="text-pink-600 underline dark:text-pink-400" href="mailto:connectinghearts.helpdesk@gmail.com">
-            connectinghearts.helpdesk@gmail.com
-          </a>
+          <SupportEmail className="text-brand-600 underline" />
         </p>
       </article>
     </section>

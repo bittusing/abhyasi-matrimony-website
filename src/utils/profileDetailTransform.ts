@@ -1,11 +1,7 @@
+import { photoUrl } from '@/lib/backendUrl'
 import type { ProfileDetailData } from '../types/profileView'
 import type { ProfileViewData } from '../types/profile'
-
-// Get profile picture URL
-const getProfilePictureUrl = (clientID: string, fileId: string): string => {
-  const imageBaseUrl = 'https://backendapp.connectingheart.co.in'
-  return `${imageBaseUrl}/api/profile/file/${clientID}/${fileId}`
-}
+import { formatProfileCode } from './profileTransform'
 
 // Build profile picture metadata for carousel display
 const buildProfilePictures = (
@@ -15,7 +11,7 @@ const buildProfilePictures = (
   if (!profilePics || profilePics.length === 0 || !clientID) return []
   return profilePics.map((pic) => ({
     id: pic.id,
-    url: getProfilePictureUrl(clientID, pic.id),
+    url: photoUrl(clientID, pic.id, 960),
     primary: Boolean(pic.primary),
   }))
 }
@@ -45,29 +41,12 @@ const calculateAge = (dob: string): number => {
   }
 }
 
-// Format time of birth (format: DD-MM-YYYY)
-const formatTimeOfBirth = (tob?: string): string => {
-  if (!tob) return ''
-  try {
-    // Parse DD-MM-YYYY format
-    const [day, month, year] = tob.split('-').map(Number)
-    const date = new Date(year, month - 1, day)
-    return date.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
-  } catch {
-    return tob
-  }
-}
-
-const dateofBirthWithTime = (dob?: string): string => { //   "tob": "2025-02-21T12:53:00.000Z",
-  if (!dob) return ''
-  try {
-    const [date, time] = dob.split('T')
-    const [year, month, day] = date.split('-').map(Number)
-    const dateObj = new Date(year, month - 1, day)
-    return `${dateObj.toLocaleDateString('en-IN')} ${time.split('.')[0].slice(0, 5)} `
-  } catch {
-    return dob
-  }
+/** "08:30" (or a full ISO date in older profiles) as "8:30 AM". */
+const formatTimeOfBirth = (time?: string): string => {
+  const match = time?.match(/(\d{1,2}):(\d{2})/)
+  if (!match) return time ?? ''
+  const hours = Number(match[1])
+  return `${hours % 12 || 12}:${match[2]} ${hours < 12 ? 'AM' : 'PM'}`
 }
 
 // Convert string or array to array
@@ -97,7 +76,7 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
   const primaryPic = allProfilePics.find((pic) => pic.primary) || allProfilePics[0]
 
   const age = data.critical.dob ? calculateAge(data.critical.dob) : 0
-  const profileId = `HEARTS-${data.miscellaneous.heartsId}`
+  const profileId = formatProfileCode(data.miscellaneous.heartsId)
   
   // Location is already formatted in the API response
   const location = formatLocation(
@@ -116,14 +95,18 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
   return {
     id: clientID,
     profileId,
-    name: data.contact?.name || profileId,
+    name: data.contact?.name || data.miscellaneous.displayName || profileId,
     age,
     height: data.basic.height || 'N/A',
     location,
     avatar: primaryPic?.url || null,
-    verified: data.miscellaneous.isMembershipActive,
+    verified: Boolean(data.miscellaneous.isVerified),
+    goldBadge: Boolean(data.miscellaneous.goldBadge),
     isShortlisted: Boolean(data.miscellaneous.isShortlisted),
     isIgnored: Boolean(data.miscellaneous.isIgnored),
+    sentInterest: data.miscellaneous.sentInterest ?? null,
+    receivedInterest: data.miscellaneous.receivedInterest ?? null,
+    lastActiveAt: data.miscellaneous.lastActiveAt,
     gender: data.miscellaneous.gender,
 
     // Basic details
@@ -173,7 +156,7 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
     kundaliDetails: data.kundali ? {
       rashi: data.kundali.rashi || '',
       nakshatra: data.kundali.nakshatra || '',
-      timeOfBirth: dateofBirthWithTime(data.kundali.tob),
+      timeOfBirth: formatTimeOfBirth(data.kundali.tob),
       manglik: data.kundali.manglik || '',
       horoscope: data.kundali.horoscope || '',
       city: data.kundali.city || '',
@@ -212,6 +195,7 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
 
     allProfilePics,
     isUnlocked: data.miscellaneous.isUnlocked,
+    isBlocked: Boolean(data.miscellaneous.isBlocked),
     contactDetails: data.miscellaneous.isUnlocked && data.contact
       ? {
           phoneNumber: data.contact.phoneNumber || '',

@@ -56,20 +56,22 @@ export const ChatInput: React.FC<ChatInputProps> = ({ onSend, onTyping, disabled
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-gray-200 p-4 bg-white">
+    <form onSubmit={handleSubmit} className="border-t border-slate-200 bg-white p-3">
       <div className="flex items-center gap-2">
         <input
           type="text"
           value={message}
           onChange={handleChange}
-          placeholder="Type a message..."
+          placeholder="Write a message"
+          aria-label="Message"
           disabled={disabled}
-          className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed"
+          className="h-11 min-w-0 flex-1 rounded-full border border-slate-300 px-4 text-[15px] focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:bg-slate-100"
         />
         <button
           type="submit"
           disabled={!message.trim() || disabled}
-          className="p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          aria-label="Send"
+          className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-brand-600 text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
           <PaperAirplaneIcon className="w-5 h-5" />
         </button>

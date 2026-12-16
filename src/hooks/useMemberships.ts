@@ -1,108 +1,59 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import type { MembershipPlan, MembershipPlanApi, MembershipSnapshot } from '../types/dashboard'
-import { membershipPlans as fallbackPlans } from '../data/dashboardContent'
+import { useCallback, useEffect, useState } from 'react'
+import type { MembershipPlan, MyMembership } from '../types/membership'
 import { useApiClient } from './useApiClient'
 
-type MembershipDetailsResponse = {
-  code: string
-  status: string
-  message: string
-  membershipData: {
-    memberShipExpiryDate: string | null
-    heartCoins: number
-    planName: string
-    membership_id: string
-  } | null
-}
+type MyMembershipResponse = { membershipData: MyMembership | null }
 
-const formatCurrency = (currency: string) => {
-  if (currency === 'INR') {
-    return '₹'
-  }
-  return `${currency} `
-}
-
-const mapPlansToCards = (plans: MembershipPlanApi[]): MembershipPlan[] => {
-  if (!plans.length) {
-    return fallbackPlans
-  }
-
-  const highestAmount = Math.max(...plans.map((plan) => plan.membershipAmount))
-
-  return plans.map((plan) => {
-    const currencySymbol = formatCurrency(plan.currency)
-    const price = `${currencySymbol}${plan.membershipAmount.toLocaleString('en-IN')} / ${plan.duration} months`
-    const description = `${plan.heartCoins} Heart Coins • ${plan.duration} months validity`
-    return {
-      id: plan._id,
-      name: plan.planName,
-      price,
-      description,
-      perks: plan.features,
-      highlight: plan.membershipAmount === highestAmount,
-      cta: 'Choose plan',
-    }
-  })
-}
-
-const mapMembershipDetails = (data: MembershipDetailsResponse['membershipData']): MembershipSnapshot | null => {
-  if (!data) {
-    return null
-  }
-
-  return {
-    membershipId: data.membership_id,
-    planName: data.planName,
-    heartCoins: data.heartCoins,
-    memberShipExpiryDate: data.memberShipExpiryDate,
-  }
-}
-
+/** The plans on sale and the member's own running plan. */
 export const useMemberships = () => {
-  const api = useApiClient()
-  const [plans, setPlans] = useState<MembershipPlan[]>(fallbackPlans)
-  const [myMembership, setMyMembership] = useState<MembershipSnapshot | null>(null)
+  const { get } = useApiClient()
+  const [plans, setPlans] = useState<MembershipPlan[]>([])
+  const [myMembership, setMyMembership] = useState<MyMembership | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchMembershipData = useCallback(async () => {
+  const refetch = useCallback(async () => {
     setIsLoading(true)
     setError(null)
     try {
-      const [planResponse, membershipResponse] = await Promise.all([
-        api.get<MembershipPlanApi[]>('dashboard/getMembershipList'),
-        api.get<MembershipDetailsResponse>('dashboard/getMyMembershipDetails'),
+      const [planList, mine] = await Promise.all([
+        get<MembershipPlan[]>('dashboard/getMembershipList'),
+        get<MyMembershipResponse>('dashboard/getMyMembershipDetails'),
       ])
-
-      setPlans(mapPlansToCards(planResponse))
-      setMyMembership(mapMembershipDetails(membershipResponse.membershipData))
+      setPlans(planList)
+      setMyMembership(mine.membershipData)
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message.replace('API ', '') || 'Unable to fetch membership data.'
-          : 'Unable to fetch membership data.'
-      setError(message)
-      // Keep fallback data for plans
-      setPlans(fallbackPlans)
+      setError(err instanceof Error ? err.message : 'Unable to load membership plans.')
     } finally {
       setIsLoading(false)
     }
-  }, [])
+  }, [get])
 
   useEffect(() => {
-    void fetchMembershipData()
-  }, [fetchMembershipData])
+    void refetch()
+  }, [refetch])
 
-  const heartCoins = useMemo(() => myMembership?.heartCoins ?? 0, [myMembership])
-
-  return {
-    plans,
-    myMembership,
-    isLoading,
-    error,
-    heartCoins,
-    refetch: fetchMembershipData,
-  }
+  return { plans, myMembership, isLoading, error, refetch }
 }
 
+/** Only the member's own plan, fetched when `enabled` turns true (for confirmation dialogs). */
+export const useMyMembership = (enabled: boolean) => {
+  const { get } = useApiClient()
+  const [membership, setMembership] = useState<MyMembership | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
 
+  useEffect(() => {
+    if (!enabled) return
+    let cancelled = false
+    setIsLoading(true)
+    get<MyMembershipResponse>('dashboard/getMyMembershipDetails')
+      .then((response) => !cancelled && setMembership(response.membershipData))
+      .catch(() => !cancelled && setMembership(null))
+      .finally(() => !cancelled && setIsLoading(false))
+    return () => {
+      cancelled = true
+    }
+  }, [enabled, get])
+
+  return { membership, isLoading }
+}

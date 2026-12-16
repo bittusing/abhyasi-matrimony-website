@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useApiClient } from './useApiClient'
 import { showToast } from '../utils/toast'
-import type { PaymentOrderResponse, PaymentVerificationResponse, RazorpayPaymentResponse } from '../types/dashboard'
+import type { BuyMembershipResponse, PaymentVerificationResponse, RazorpayPaymentResponse } from '../types/membership'
 
 // Razorpay types
 interface RazorpayOptions {
@@ -39,13 +39,23 @@ declare global {
   }
 }
 
-/**
- * Custom hook to handle Razorpay payment flow
- * Implements the three-step payment process:
- * 1. Create order with backend
- * 2. Initialize Razorpay checkout
- * 3. Verify payment with backend
- */
+const CHECKOUT_SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js'
+
+/** Loads Razorpay checkout the first time someone pays. */
+const loadRazorpay = () =>
+  new Promise<void>((resolve, reject) => {
+    if (window.Razorpay) return resolve()
+    const script = document.createElement('script')
+    script.src = CHECKOUT_SCRIPT
+    script.onload = () => resolve()
+    script.onerror = () => {
+      script.remove()
+      reject(new Error('Could not open the payment page. Check your internet connection and try again.'))
+    }
+    document.body.appendChild(script)
+  })
+
+/** Starts a plan. A free plan runs at once; a paid one goes through Razorpay checkout and a check by the backend. */
 export const usePayment = () => {
   const api = useApiClient()
   const [isProcessing, setIsProcessing] = useState(false)
@@ -56,21 +66,19 @@ export const usePayment = () => {
         return
       }
 
-      // Check if Razorpay is loaded
-      if (!window.Razorpay) {
-        showToast('Payment gateway is not available. Please refresh the page.', 'error')
-        return
-      }
-
       setIsProcessing(true)
 
       try {
-        // STEP 1: Create order with backend
-        const orderData = await api.get<PaymentOrderResponse>(
-          `dashboard/buyMembership/${membershipId}`
-        )
+        const orderData = await api.get<BuyMembershipResponse>(`dashboard/buyMembership/${membershipId}`)
 
-        // STEP 2: Initialize Razorpay checkout
+        if (orderData.activated) {
+          showToast(orderData.message, 'success')
+          onSuccess?.()
+          setIsProcessing(false)
+          return
+        }
+
+        await loadRazorpay()
         const options: RazorpayOptions = {
           key: orderData.keyId,
           amount: orderData.amount,
@@ -79,7 +87,6 @@ export const usePayment = () => {
           order_id: orderData.orderId,
           handler: async (response: RazorpayPaymentResponse) => {
             try {
-              // STEP 3: Verify payment with backend
               const verifyResponse = await api.get<PaymentVerificationResponse>(
                 `dashboard/verifyPayment/${response.razorpay_order_id}`
               )
@@ -104,7 +111,7 @@ export const usePayment = () => {
             // You can add user details here if available
           },
           theme: {
-            color: '#ec4899', // Pink color matching your theme
+            color: '#c4223c', // brand-600
           },
           modal: {
             ondismiss: () => {

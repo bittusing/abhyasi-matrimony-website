@@ -1,97 +1,112 @@
-import { MembershipPlanCard } from '../components/dashboard/MembershipPlanCard'
+import { useMemo, useState } from 'react'
+import { MembershipPlanCard } from '../components/member/MembershipPlanCard'
+import { MyPlanCard } from '../components/member/MyPlanCard'
 import { useMemberships } from '../hooks/useMemberships'
 import { usePayment } from '../hooks/usePayment'
+import type { MembershipPlan, PlanBenefit } from '../types/membership'
 
-const formatExpiry = (isoDate: string) =>
-  new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(new Date(isoDate))
-
-const SkeletonCard = () => (
-  <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-    <div className="flex items-center justify-between">
-      <div className="h-4 w-24 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-5 w-20 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-    </div>
-    <div className="mt-4 space-y-3">
-      <div className="h-4 w-full animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-      <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
-    </div>
-    <div className="mt-6 h-10 w-full animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+const Skeleton = () => (
+  <div className="grid gap-3 md:grid-cols-3" aria-label="Loading plans">
+    {[0, 1, 2].map((index) => (
+      <div key={index} className="h-96 animate-pulse rounded-2xl bg-slate-200" />
+    ))}
   </div>
 )
 
 export const MembershipPage = () => {
-  const { plans, myMembership, heartCoins, isLoading, error, refetch } = useMemberships()
+  const { plans, myMembership, isLoading, error, refetch } = useMemberships()
   const { processPayment, isProcessing } = usePayment()
-  const hasMembership = Boolean(myMembership)
-  const expiryCopy = myMembership?.memberShipExpiryDate
-    ? `Expires on ${formatExpiry(myMembership.memberShipExpiryDate)}`
-    : 'Renew or upgrade anytime.'
+  const [chosenPlanId, setChosenPlanId] = useState<string | null>(null)
 
-  const handleBuyClick = async (membershipId: string) => {
-    await processPayment(membershipId, () => {
-      // Refetch membership data after successful payment
-      void refetch()
-    })
+  // Union of all benefits, taken from the fullest plan first so that shared ones stay on top.
+  const allBenefits = useMemo(() => {
+    const byKey = new Map<string, PlanBenefit>()
+    ;[...plans]
+      .sort((a, b) => b.benefits.length - a.benefits.length)
+      .forEach((plan) => plan.benefits.forEach((benefit) => byKey.has(benefit.key) || byKey.set(benefit.key, benefit)))
+    return [...byKey.values()]
+  }, [plans])
+
+  const allFree = plans.length > 0 && plans.every(({ membershipAmount }) => membershipAmount === 0)
+  // A free plan starts only when no other plan is running.
+  const ctaLabel = ({ planName, membershipAmount }: MembershipPlan) =>
+    membershipAmount === 0
+      ? myMembership
+        ? 'Available when this plan ends'
+        : 'Start for free'
+      : `${myMembership ? 'Add' : 'Get'} ${planName}`
+
+  const handleChoose = (planId: string) => {
+    setChosenPlanId(planId)
+    void processPayment(planId, refetch)
+  }
+
+  // Keep the page in place while data is refreshed after a payment.
+  if (isLoading && plans.length === 0) return <Skeleton />
+
+  if (error) {
+    return (
+      <div role="alert" className="rounded-2xl border border-brand-200 bg-brand-50 p-8 text-center">
+        <p className="text-base font-medium text-brand-800">{error}</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="mt-4 rounded-full bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-500"
+        >
+          Try again
+        </button>
+      </div>
+    )
   }
 
   return (
-    <section className="space-y-10">
-      <header className="flex flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:flex-row md:items-center md:justify-between">
-        <div>
-          <p className="text-xs uppercase tracking-[0.4em] text-slate-400">Membership</p>
-          <h1 className="mt-2 font-display text-3xl font-semibold text-slate-900 dark:text-white">
-            Activate your plan
+    <div className="space-y-8">
+      {myMembership ? (
+        <MyPlanCard membership={myMembership} />
+      ) : (
+        <header className="rounded-2xl bg-brand-800 p-6 text-white sm:p-8">
+          <h1 className="max-w-2xl font-display text-3xl font-semibold sm:text-[34px] sm:leading-tight">
+            Talk directly to the people you like
           </h1>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            Choose a plan that matches your family's expectations. Upgrade anytime — your preferences stay intact.
+          <p className="mt-3 max-w-xl text-base text-white/85">
+            {allFree
+              ? 'Every plan is free right now. Choose one to see contact details and start the conversation yourself.'
+              : 'You can search, send interests and reply to messages for free. A plan lets you see contact details and start the conversation yourself.'}
           </p>
-        </div>
-        <div
-          className={`rounded-2xl px-4 py-3 text-sm font-semibold ${
-            hasMembership
-              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-200'
-              : 'bg-pink-50 text-pink-700 dark:bg-pink-900/30 dark:text-pink-100'
-          }`}
-        >
-          {hasMembership ? (
-            <div className="space-y-1">
-              <p>Active plan: {myMembership?.planName}</p>
-              {expiryCopy && <p className="text-xs font-normal opacity-80">{expiryCopy}</p>}
-              <p className="text-xs font-normal opacity-80">{heartCoins} Heart Coins remaining</p>
-            </div>
-          ) : (
-            <div className="space-y-1">
-              <p>No active membership</p>
-              <p className="text-xs font-normal opacity-80">Unlock premium filters, heart coins, and faster matches.</p>
-            </div>
-          )}
-        </div>
-      </header>
-
-      {error && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/40 dark:bg-rose-950/50 dark:text-rose-200">
-          {error}
-        </div>
+        </header>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {isLoading
-          ? Array.from({ length: 3 }).map((_, index) => <SkeletonCard key={`membership-skeleton-${index}`} />)
-          : plans.map((plan) => (
+      <section aria-labelledby="plans-heading">
+        <h2 id="plans-heading" className="font-display text-2xl font-semibold text-slate-900">
+          {!myMembership ? 'Choose a plan' : allFree ? 'All plans' : 'Extend or upgrade'}
+        </h2>
+        {myMembership && (
+          <p className="mt-1 text-sm text-slate-600">
+            {allFree
+              ? 'You can start the next free plan when your current one ends.'
+              : 'A new plan is added to your current one, so your remaining days and contact views are kept.'}
+          </p>
+        )}
+        {plans.length === 0 ? (
+          <p className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
+            No plans are on sale right now. Please check again later.
+          </p>
+        ) : (
+          <div className="mt-6 grid gap-5 md:grid-cols-3 md:gap-3">
+            {plans.map((plan) => (
               <MembershipPlanCard
-                key={plan.id}
+                key={plan._id}
                 plan={plan}
-                onBuyClick={handleBuyClick}
-                isProcessing={isProcessing}
+                allBenefits={allBenefits}
+                ctaLabel={ctaLabel(plan)}
+                onChoose={handleChoose}
+                isPending={isProcessing && chosenPlanId === plan._id}
+                disabled={isProcessing || (Boolean(myMembership) && plan.membershipAmount === 0)}
               />
             ))}
-      </div>
-    </section>
+          </div>
+        )}
+      </section>
+    </div>
   )
 }
-

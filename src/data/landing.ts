@@ -32,18 +32,6 @@ export const steps = [
   { n: '03', title: 'Send interest and connect', text: 'Shortlist, send interest and chat once both sides are comfortable.' },
 ] as const
 
-export const plans = {
-  free: ['Browse profiles', 'Shortlist & send interest'],
-  freeLocked: ['More matches daily', 'Advanced search', 'View contact details'],
-  paid: [
-    'Browse profiles',
-    'Shortlist & send interest',
-    'Message & chat with members',
-    'More matches every day',
-    'Unlock advanced search',
-    'View contact details',
-  ],
-} as const
 
 export const browseTabs: Record<string, string[]> = {
   'Mother Tongue': [

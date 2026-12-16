@@ -17,6 +17,7 @@ export type ProfileActionType =
   | 'unshortlist'
   | 'ignore'
   | 'unignore'
+  | 'block'
   | 'unblock'
 
 export const useProfileActions = () => {
@@ -102,6 +103,12 @@ export const useProfileActions = () => {
     [api, runAction],
   )
 
+  const blockProfile = useCallback(
+    (profileId: string) =>
+      runAction('block', profileId, () => api.get<ApiResponse>(`dashboard/blockProfile/${profileId}`)),
+    [api, runAction],
+  )
+
   const unblockProfile = useCallback(
     (profileId: string) =>
       runAction('unblock', profileId, () => api.get<ApiResponse>(`dashboard/unblockprofile/${profileId}`)),
@@ -117,6 +124,7 @@ export const useProfileActions = () => {
     unshortlistProfile,
     ignoreProfile,
     unignoreProfile,
+    blockProfile,
     unblockProfile,
     pendingAction,
   }

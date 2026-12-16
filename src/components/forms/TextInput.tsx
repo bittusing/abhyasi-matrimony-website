@@ -19,8 +19,8 @@ export const TextInput = forwardRef(function TextInput(
   const showIcon = Boolean(icon)
 
   return (
-    <label className="space-y-2 text-left">
-      <span className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+    <label className="block space-y-2 text-left">
+      <span className="block text-sm font-medium text-slate-700">
         {label}
       </span>
       <div className="relative">
@@ -32,7 +32,7 @@ export const TextInput = forwardRef(function TextInput(
         <input
           ref={ref}
           className={cn(
-            'w-full rounded-2xl border border-slate-200 bg-white/90 px-4 py-3 text-sm text-slate-900 shadow-inner focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 dark:border-slate-800 dark:bg-slate-900/80 dark:text-white',
+            'w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200',
             showIcon && 'pl-12',
             className,
           )}

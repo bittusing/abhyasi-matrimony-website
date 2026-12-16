@@ -1,1135 +1,458 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from '@/lib/router'
-import { PencilIcon, XMarkIcon } from '@heroicons/react/24/outline'
-import { useMyProfileData } from '../hooks/useMyProfileData'
-import { useUserProfile } from '../hooks/useUserProfile'
-import { useLookup } from '../hooks/useLookup'
-import { useCountryLookup } from '../hooks/useCountryLookup'
-import { getGenderPlaceholder } from '../utils/imagePlaceholders'
+import { useEffect, useState, type ChangeEvent } from 'react'
+import { CameraIcon, EyeIcon, PencilIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline'
+import { Link } from '@/lib/router'
+import { photoUrl } from '@/lib/backendUrl'
 import { Button } from '../components/common/Button'
+import { Spinner } from '../components/common/Spinner'
+import { ConfirmModal } from '../components/forms/ConfirmModal'
+import { readValue, SectionCard, type DetailRow } from '../components/member/DetailCard'
+import { EmptyState } from '../components/member/MatchList'
+import { MemberPhoto } from '../components/member/MemberPhoto'
+import { useMember } from '../context/MemberContext'
+import { useCountryLookup } from '../hooks/useCountryLookup'
+import { useLookup } from '../hooks/useLookup'
+import { useMyProfileData, type MyProfileData } from '../hooks/useMyProfileData'
+import { formatProfileCode } from '../utils/profileTransform'
 import { showToast } from '../utils/toast'
 
-const formatDate = (dateString: string | undefined): string => {
-  if (!dateString) return ''
-  try {
-    const date = new Date(dateString)
-    return date.toISOString().split('T')[0] // Format as YYYY-MM-DD
-  } catch {
-    return dateString
-  }
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3856/api').replace(/\/$/, '')
+
+type Section = { title: string; subtitle: string; editPath?: string; rows: DetailRow[] }
+
+const yesNo = (value?: string) => {
+  const first = value?.trim().charAt(0).toLowerCase()
+  return first === 'y' ? 'Yes' : first === 'n' ? 'No' : value
 }
 
-const formatHeight = (heightInInches: number): string => {
-  const feet = Math.floor(heightInInches / 12)
-  const inches = heightInInches % 12
-  const meters = (heightInInches * 0.0254).toFixed(2)
-  return `${feet}'${inches}"(${meters} mts)`
+const formatHeight = (inches?: number) =>
+  inches ? `${Math.floor(inches / 12)}'${inches % 12}" (${(inches * 0.0254).toFixed(2)} m)` : ''
+
+const formatDate = (date?: string) =>
+  date
+    ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+        new Date(date),
+      )
+    : ''
+
+const sectionsOf = (profile: MyProfileData, incomeLabel: string, birthPlace: string): Section[] => {
+  const { basic, critical, about, education, career, family, contact, horoscope, lifeStyleData: lifestyle } = profile
+  const labels = profile.enriched ?? {}
+  return [
+    {
+      title: 'Basic details',
+      subtitle: 'Where you live, your community and more',
+      editPath: '/my-profile/basic',
+      rows: [
+        ['Full name', basic.name],
+        ['Date of birth', formatDate(critical.dob)],
+        ['Height', formatHeight(basic.height)],
+        ['Marital status', labels.maritalStatusLabel],
+        ['Lives in', [labels.cityLabel, labels.stateLabel, labels.countryLabel].filter(Boolean).join(', ')],
+        ['Residential status', labels.residentialStatusLabel],
+        ['Religion', labels.religionLabel],
+        ['Caste', labels.castLabel],
+        ['Mother tongue', labels.motherTongueLabel],
+        ['Yearly income', incomeLabel],
+      ],
+    },
+    {
+      title: 'About me',
+      subtitle: 'Describe yourself in a few words',
+      editPath: '/my-profile/about',
+      rows: [
+        ['Introduction', about.description || about.aboutYourself],
+        ['Profile managed by', labels.managedByLabel],
+        ['Body type', labels.bodyTypeLabel],
+        ['Disability', labels.disabilityLabel],
+        ['Thalassemia', labels.thalassemiaLabel],
+        ['HIV positive', yesNo(about.hivPositive)],
+      ],
+    },
+    {
+      title: 'Education',
+      subtitle: 'Your schooling and degrees',
+      editPath: '/my-profile/education',
+      rows: [
+        ['Highest qualification', labels.qualificationLabel],
+        ['Other degree', education.otherUGDegree],
+        ['School', education.school],
+        ['About my education', education.aboutEducation],
+      ],
+    },
+    {
+      title: 'Career',
+      subtitle: 'Where you work and what you do',
+      editPath: '/my-profile/career',
+      rows: [
+        ['Occupation', labels.occupationLabel],
+        ['Works in', labels.employedInLabel],
+        ['Organisation', career.organisationName],
+        ['Open to settling abroad', yesNo(career.interestedInSettlingAbroad)],
+        ['About my career', career.aboutMyCareer],
+      ],
+    },
+    {
+      title: 'Family',
+      subtitle: 'Your parents, brothers and sisters',
+      editPath: '/my-profile/family',
+      rows: [
+        ['Family type', labels.familyTypeLabel],
+        ['Family status', labels.familyStatusLabel],
+        ['Family values', labels.familyValuesLabel],
+        ['Family income', labels.familyIncomeLabel],
+        ['Father', labels.fatherOccupationLabel],
+        ['Mother', labels.motherOccupationLabel],
+        ['Brothers', family.brothers],
+        ['Married brothers', family.marriedBrothers],
+        ['Sisters', family.sisters],
+        ['Married sisters', family.marriedSisters],
+        ['Gothra', family.gothra],
+        ['Living with parents', yesNo(family.livingWithParents)],
+        ['Family based in', labels.familyBasedOutOfLabel],
+        ['About my family', family.aboutMyFamily || family.aboutFamily],
+      ],
+    },
+    {
+      title: 'Contact details',
+      subtitle: 'Shown only to members who view your contact with a plan',
+      editPath: '/my-profile/contact',
+      rows: [
+        ['Mobile number', contact.phoneNumber],
+        ['Email', contact.email],
+        ['Other mobile', contact.altMobileNumber || contact.alternateMobileNo],
+        ['Other email', contact.alternateEmail || contact.alternateEmailId],
+        ['Landline', contact.landline],
+      ],
+    },
+    {
+      title: 'Horoscope',
+      subtitle: 'Birth details for families who match horoscopes',
+      editPath: '/my-profile/horoscope',
+      rows: [
+        ['Place of birth', birthPlace],
+        ['Time of birth', horoscope.timeOfBirth],
+        ['Manglik', labels.manglikLabel],
+        ['Rashi', labels.rashiLabel],
+        ['Nakshatra', labels.nakshatraLabel],
+      ],
+    },
+    {
+      title: 'Lifestyle and interests',
+      subtitle: 'Your habits, hobbies and favourites',
+      editPath: '/my-profile/lifestyle',
+      rows: [
+        ['Diet', labels.dietaryHabitsLabel],
+        ['Drinking', labels.drinkingHabitsLabel],
+        ['Smoking', labels.smokingHabitsLabel],
+        ['Languages', labels.languagesLabels],
+        ['Hobbies', labels.hobbiesLabels],
+        ['Interests', labels.interestLabels],
+        ['Music', labels.favMusicLabels],
+        ['Sports', labels.sportsLabels],
+        ['Books', labels.booksLabels],
+        ['Favourite read', lifestyle.favRead],
+        ['Movies', lifestyle.movies],
+        ['TV shows', lifestyle.favTVShow],
+        ['Cuisine', labels.cuisineLabels],
+        ['Dishes I cook', lifestyle.foodICook],
+        ['Dress style', labels.dressLabels],
+        ['Favourite holiday', lifestyle.vacayDestination],
+        ['Open to pets', yesNo(lifestyle.openToPets)],
+        ['Owns a house', yesNo(lifestyle.ownAHouse)],
+        ['Owns a car', yesNo(lifestyle.ownACar)],
+      ],
+    },
+  ]
 }
 
-const incomeMap: Record<number, string> = {
-  1: 'Rs. 0 - 1 Lakh',
-  2: 'Rs. 1 - 2 Lakh',
-  3: 'Rs. 2 - 3 Lakh',
-  4: 'Rs. 3 - 4 Lakh',
-  5: 'Rs. 4 - 5 Lakh',
-  6: 'Rs. 5 - 7 Lakh',
-  7: 'Rs. 7 - 10 Lakh',
-  8: 'Rs. 10 - 15 Lakh',
-  9: 'Rs. 15 - 20 Lakh',
-  10: 'Rs. 20 - 30 Lakh',
-  11: 'Rs. 30 - 50 Lakh',
-  12: 'Rs. 50+ Lakh',
-}
-
-const formatMaritalStatus = (status: string | undefined): string => {
-  if (!status) return ''
-  const statusMap: Record<string, string> = {
-    nvm: 'Never married',
-    div: 'Divorced',
-    wid: 'Widowed',
-  }
-  return statusMap[status.toLowerCase()] || status
-}
-
-const formatYesNo = (value: string | undefined): string => {
-  if (!value) return ''
-  const map: Record<string, string> = {
-    y: 'Yes',
-    n: 'No',
-    yes0: 'Yes',
-    no1: 'No',
-  }
-  return map[value.toLowerCase()] || value
-}
-
-const formatGender = (gender: string | undefined): string => {
-  if (!gender) return 'Not Filled'
-  const genderMap: Record<string, string> = {
-    m: 'Male',
-    f: 'Female',
-    male: 'Male',
-    female: 'Female',
-  }
-  return genderMap[gender.toLowerCase()] || gender
-}
-
-const calculateAge = (dob: string | undefined): number | null => {
-  if (!dob) return null
-  try {
-    const birthDate = new Date(dob)
-    const today = new Date()
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--
-    }
-    return age
-  } catch {
-    return null
-  }
-}
-
-export const MyProfilePage = () => {
-  const navigate = useNavigate()
-  const { profile, loading, error, refetch } = useMyProfileData()
-  const { profile: userProfile, refetch: refetchUserProfile } = useUserProfile()
-  const { fetchStates, fetchCities } = useLookup()
-  const { countries: countryOptions } = useCountryLookup()
-  const [uploadModalOpen, setUploadModalOpen] = useState(false)
-  const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [uploadPreview, setUploadPreview] = useState<string>('')
-  const [uploadingImage, setUploadingImage] = useState(false)
-  const [uploadError, setUploadError] = useState<string | null>(null)
-  const [uploadingPhotoId, setUploadingPhotoId] = useState<string | null>(null)
-  const [deletingPhotoId, setDeletingPhotoId] = useState<string | null>(null)
-  
-  // Labels for horoscope place of birth
-  const [placeOfBirthLabels, setPlaceOfBirthLabels] = useState<{
-    countryLabel?: string
-    stateLabel?: string
-    cityLabel?: string
-  }>({})
-
-  const apiBaseUrl = (process.env.NEXT_PUBLIC_API_BASE_URL || 'https://backendapp.connectingheart.co/api').replace(/\/$/, '')
-
-  useEffect(() => {
-    return () => {
-      if (uploadPreview) {
-        URL.revokeObjectURL(uploadPreview)
-      }
-    }
-  }, [uploadPreview])
-
-  // Fetch labels for horoscope place of birth
-  useEffect(() => {
-    const fetchPlaceOfBirthLabels = async () => {
-      if (!profile?.horoscope) return
-
-      const { countryOfBirth, stateOfBirth, cityOfBirth } = profile.horoscope
-      const labels: { countryLabel?: string; stateLabel?: string; cityLabel?: string } = {}
-
-      // Fetch country label
-      if (countryOfBirth && countryOptions.length > 0) {
-        const country = countryOptions.find((c) => c.value === countryOfBirth)
-        if (country) {
-          labels.countryLabel = country.label
-        }
-      }
-
-      // Fetch state label
-      if (countryOfBirth && stateOfBirth) {
-        try {
-          const stateOptions = await fetchStates(countryOfBirth)
-          const state = stateOptions.find((s) => s.value === stateOfBirth)
-          if (state) {
-            labels.stateLabel = state.label
-          }
-        } catch (error) {
-          console.error('Error fetching state label:', error)
-        }
-      }
-
-      // Fetch city label
-      if (stateOfBirth && cityOfBirth) {
-        try {
-          const cityOptions = await fetchCities(stateOfBirth)
-          const city = cityOptions.find((c) => c.value === cityOfBirth)
-          if (city) {
-            labels.cityLabel = city.label
-          }
-        } catch (error) {
-          console.error('Error fetching city label:', error)
-        }
-      }
-
-      setPlaceOfBirthLabels(labels)
-    }
-
-    if (profile && countryOptions.length > 0) {
-      fetchPlaceOfBirthLabels()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.horoscope?.countryOfBirth, profile?.horoscope?.stateOfBirth, profile?.horoscope?.cityOfBirth, countryOptions.length])
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="text-center">
-          <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Loading profile...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error || !profile) {
-    return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
-          {error || 'Failed to load profile. Please try refreshing the page.'}
-        </p>
-      </div>
-    )
-  }
-
-  const profileId = profile.miscellaneous.heartsId ? `HEARTS-${profile.miscellaneous.heartsId}` : 'N/A'
-  const enriched = profile.enriched || {}
-  // Get clientID - check if it exists in miscellaneous, otherwise use userProfile._id or heartsId as fallback
-  // The API might return clientID in miscellaneous or we might need to get it from userProfile
-  const clientID = (profile.miscellaneous as any).clientID || (profile as any).clientID || userProfile?._id || profile.miscellaneous.heartsId?.toString()
-  // Use avatarUrl from userProfile (same as drawer) or construct from profilePic
-  const primaryPic = profile.miscellaneous.profilePic?.find((pic) => pic.primary) || profile.miscellaneous.profilePic?.[0]
-  const avatarUrlFromProfile = primaryPic?.id && clientID
-    ? `https://backendapp.connectingheart.co.in/api/profile/file/${clientID}/${primaryPic.id}`
-    : null
-  
-  // Debug: Log profile pictures
-  console.log('Profile Pictures:', profile.miscellaneous.profilePic)
-  console.log('Client ID:', clientID)
-  console.log('Hearts ID:', profile.miscellaneous.heartsId)
-  console.log('Miscellaneous:', profile.miscellaneous)
-  // Prefer userProfile.avatarUrl (same source as drawer) for consistency
-  const avatarUrl = userProfile?.avatarUrl || avatarUrlFromProfile
-  const age = calculateAge(profile.critical.dob)
-  const displayName = profile.basic.name || 'Not Filled'
-  const displayAge = age !== null ? `${age} yrs` : ''
-  const displayLocation = [enriched.cityLabel, enriched.stateLabel, enriched.countryLabel].filter(Boolean).join(', ') || 'Not Filled'
-
-  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      setUploadError('Please select an image file.')
-      return
-    }
-
-    setSelectedFile(file)
-    if (uploadPreview) {
-      URL.revokeObjectURL(uploadPreview)
-    }
-    setUploadPreview(URL.createObjectURL(file))
-    setUploadError(null)
-  }
-
-  const uploadProfileImage = async () => {
-    if (!selectedFile) {
-      setUploadError('Please choose a file to upload.')
-      return
-    }
-
-    const token = window.localStorage.getItem('abhyasi-token')
-    if (!token) {
-      setUploadError('Please log in again to upload.')
-      return
-    }
-
-    const formData = new FormData()
-    formData.append('profilePhoto', selectedFile)
-    formData.append('primary', 'true')
-
-    setUploadingImage(true)
-    setUploadError(null)
-    try {
-      const response = await fetch(`${apiBaseUrl}/profile/uploadProfilePic`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      })
-
-      // Get response text first to handle potential non-JSON responses
-      const responseText = await response.text()
-      
-      // Try to parse as JSON, handling cases where response might have a prefix like "1 {...}"
-      let data: any = {}
-      let parseSuccess = false
-      
-      try {
-        // Remove any leading numbers or whitespace (API might return "1 {...}")
-        const cleanedText = responseText.trim().replace(/^\d+\s*/, '')
-        if (cleanedText) {
-          data = JSON.parse(cleanedText)
-          parseSuccess = true
-        }
-      } catch (parseError) {
-        // If parsing fails, log but don't fail if response is ok
-        console.warn('Response parsing warning:', parseError, 'Response text:', responseText.substring(0, 100))
-      }
-
-      // Check for success - if response status is 200-299, consider it success
-      // The API might return 200 even if the JSON format is unusual
-      const isSuccess = response.status >= 200 && response.status < 300
-      
-      if (isSuccess) {
-        // Success - refetch profile data
-        showToast('Profile picture uploaded successfully!', 'success')
-        if (uploadPreview) {
-          URL.revokeObjectURL(uploadPreview)
-        }
-        setUploadModalOpen(false)
-        setSelectedFile(null)
-        setUploadPreview('')
-        setUploadError(null)
-        // Refetch profile to get updated image
-        await refetch()
-        // Also refetch user profile if available
-        if (refetchUserProfile) {
-          try {
-            await refetchUserProfile()
-          } catch {
-            // Ignore user profile refetch errors
-          }
-        }
-      } else {
-        // Response not ok - show error
-        const errorMessage = parseSuccess ? (data.message || data.error || 'Failed to upload image') : `Failed to upload image (Status: ${response.status})`
-        throw new Error(errorMessage)
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to upload image'
-      setUploadError(message)
-      showToast(message, 'error')
-    } finally {
-      setUploadingImage(false)
-    }
-  }
-
-  const handleUploadAdditionalPhoto = async (file: File) => {
-    const token = window.localStorage.getItem('abhyasi-token')
-    if (!token) {
-      showToast('Please log in again to upload.', 'error')
-      return
-    }
-
-    const formData = new FormData()
-    formData.append('profilePhoto', file)
-    formData.append('primary', 'false')
-
-    setUploadingPhotoId('uploading')
-    try {
-      const response = await fetch(`${apiBaseUrl}/profile/uploadProfilePic`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
-      })
-
-      const responseText = await response.text()
-      let data: any = {}
-      
-      try {
-        const cleanedText = responseText.trim().replace(/^\d+\s*/, '')
-        if (cleanedText) {
-          data = JSON.parse(cleanedText)
-        }
-      } catch (parseError) {
-        console.warn('Response parsing warning:', parseError)
-      }
-
-      if (response.ok || response.status >= 200 && response.status < 300) {
-        showToast('Photo uploaded successfully!', 'success')
-        await refetch()
-        if (refetchUserProfile) {
-          try {
-            await refetchUserProfile()
-          } catch {
-            // Ignore user profile refetch errors
-          }
-        }
-      } else {
-        throw new Error(data.message || data.error || 'Failed to upload photo')
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to upload photo'
-      showToast(message, 'error')
-    } finally {
-      setUploadingPhotoId(null)
-    }
-  }
-
-  const handleDeletePhoto = async (photoId: string) => {
-    if (!confirm('Are you sure you want to delete this photo?')) {
-      return
-    }
-
-    const token = window.localStorage.getItem('abhyasi-token')
-    if (!token) {
-      showToast('Please log in again to delete.', 'error')
-      return
-    }
-
-    setDeletingPhotoId(photoId)
-    try {
-      const response = await fetch(`${apiBaseUrl}/profile/deleteProfilePic/${photoId}`, {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({}),
-      })
-
-      if (response.ok || response.status >= 200 && response.status < 300) {
-        showToast('Photo deleted successfully!', 'success')
-        await refetch()
-        if (refetchUserProfile) {
-          try {
-            await refetchUserProfile()
-          } catch {
-            // Ignore user profile refetch errors
-          }
-        }
-      } else {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.message || errorData.error || 'Failed to delete photo')
-      }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Failed to delete photo'
-      showToast(message, 'error')
-    } finally {
-      setDeletingPhotoId(null)
-    }
-  }
-
-  const handlePhotoFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
-
-    if (!file.type.startsWith('image/')) {
-      showToast('Please select an image file.', 'error')
-      return
-    }
-
-    handleUploadAdditionalPhoto(file)
-    // Reset input
-    event.target.value = ''
-  }
-
+const EditableSection = ({ title, subtitle, editPath = '', rows }: Section) => {
+  const values = rows.map(([label, value]) => [label, readValue(value)] as const)
+  const filled = values.filter(([, value]) => value)
+  const missing = values.filter(([, value]) => !value).map(([label]) => label)
 
   return (
-    <div className="space-y-6">
-      {/* Profile Picture Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-          <div className="relative">
-            <img
-              src={uploadPreview || avatarUrl || getGenderPlaceholder(userProfile?.gender || 'M')}
-              alt={displayName}
-              className="h-32 w-32 rounded-full object-cover ring-4 ring-pink-100 dark:ring-pink-900/30"
-              onError={(e) => {
-                e.currentTarget.onerror = null
-                e.currentTarget.src = getGenderPlaceholder(userProfile?.gender || 'M')
-              }}
-            />
-            <button
-              onClick={() => setUploadModalOpen(true)}
-              className="absolute bottom-0 right-0 rounded-full bg-pink-500 p-2 text-white shadow-lg transition hover:bg-pink-600"
-            >
-              <PencilIcon className="h-4 w-4" />
-            </button>
+    <SectionCard
+      title={title}
+      subtitle={subtitle}
+      action={
+        <Link
+          to={editPath}
+          aria-label={`Edit ${title.toLowerCase()}`}
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-brand-700 transition hover:bg-brand-50"
+        >
+          <PencilIcon className="h-5 w-5" />
+        </Link>
+      }
+    >
+      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+        {filled.map(([label, value]) => (
+          <div key={label} className={value.length > 60 ? 'sm:col-span-2' : undefined}>
+            <dt className="text-sm text-slate-500">{label}</dt>
+            <dd className="whitespace-pre-line break-words text-[15px] text-slate-900">{value}</dd>
           </div>
-          <div className="flex-1 text-center sm:text-left">
-            <p className="font-display text-2xl font-semibold text-slate-900 dark:text-white">{profileId}</p>
-            {displayName && displayName !== 'Not Filled' && (
-              <p className="mt-1 text-lg font-medium text-slate-700 dark:text-slate-300">{displayName}</p>
-            )}
-            {displayAge && (
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{displayAge}</p>
-            )}
-            {displayLocation && displayLocation !== 'Not Filled' && (
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-500">{displayLocation}</p>
-            )}
+        ))}
+      </dl>
+      {missing.length > 0 && (
+        <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-600">
+          Not filled: {missing.join(', ')}.{' '}
+          <Link to={editPath} className="font-semibold text-brand-700 hover:text-brand-600">
+            Add
+          </Link>
+        </p>
+      )}
+    </SectionCard>
+  )
+}
+
+const RADIUS = 26
+const LENGTH = 2 * Math.PI * RADIUS
+
+const CompletenessCard = ({ percent, next }: { percent: number; next?: Section }) => (
+  <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5 shadow-sm">
+    <div className="relative h-16 w-16 flex-shrink-0">
+      <svg viewBox="0 0 64 64" className="h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="32" cy="32" r={RADIUS} fill="none" strokeWidth="5" className="stroke-slate-200" />
+        <circle
+          cx="32"
+          cy="32"
+          r={RADIUS}
+          fill="none"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={LENGTH}
+          strokeDashoffset={LENGTH * (1 - percent / 100)}
+          className="stroke-emerald-600"
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-slate-900">
+        {percent}%
+      </span>
+    </div>
+    <div className="min-w-[160px] flex-1">
+      <p className="font-semibold text-slate-900">
+        {percent === 100 ? 'Your profile is complete' : 'Complete your profile'}
+      </p>
+      <p className="text-sm text-slate-600">
+        {next ? `Next: ${next.title.toLowerCase()}.` : 'Keep it up to date to get the best matches.'}
+      </p>
+    </div>
+    {next && (
+      <Link
+        to={next.editPath ?? ''}
+        className="max-[400px]:w-full rounded-full border border-brand-600 px-4 text-center py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50"
+      >
+        Add details
+      </Link>
+    )}
+  </div>
+)
+
+export const MyProfilePage = () => {
+  const { member, refreshMember } = useMember()
+  const { profile, loading, error, refetch } = useMyProfileData()
+  const { fetchLookup, fetchStates, fetchCities } = useLookup()
+  const { countries } = useCountryLookup()
+  const [birthPlace, setBirthPlace] = useState('')
+  const [incomeLabel, setIncomeLabel] = useState('')
+  const [uploading, setUploading] = useState(false)
+  const [photoToDelete, setPhotoToDelete] = useState<string | null>(null)
+
+  const income = profile?.basic.income
+  useEffect(() => {
+    if (!income) return
+    void fetchLookup().then((lookup) => {
+      setIncomeLabel(lookup.income?.find(({ value }) => String(value) === String(income))?.label ?? '')
+    })
+  }, [income, fetchLookup])
+
+  const { countryOfBirth, stateOfBirth, cityOfBirth } = profile?.horoscope ?? {}
+  useEffect(() => {
+    let cancelled = false
+    const load = async () => {
+      const states = countryOfBirth ? await fetchStates(countryOfBirth) : []
+      const cities = stateOfBirth ? await fetchCities(stateOfBirth) : []
+      if (cancelled) return
+      setBirthPlace(
+        [
+          cities.find(({ value }) => value === cityOfBirth)?.label,
+          states.find(({ value }) => value === stateOfBirth)?.label,
+          countries.find(({ value }) => value === countryOfBirth)?.label,
+        ]
+          .filter(Boolean)
+          .join(', '),
+      )
+    }
+    load().catch(() => undefined) // Only a label: the row then shows as not filled
+    return () => {
+      cancelled = true
+    }
+  }, [countryOfBirth, stateOfBirth, cityOfBirth, countries, fetchStates, fetchCities])
+
+  if (!profile) {
+    return loading ? (
+      <Spinner label="Loading your profile" className="py-24" />
+    ) : (
+      <EmptyState title="We could not load your profile" action={<Button onClick={() => void refetch()}>Try again</Button>}>
+        {error}
+      </EmptyState>
+    )
+  }
+
+  const photos = profile.miscellaneous.profilePic ?? []
+  const sections = sectionsOf(profile, incomeLabel, birthPlace)
+  const rows = sections.flatMap((section) => section.rows)
+  const filledCount = rows.filter(([, value]) => readValue(value)).length + (photos.length > 0 ? 1 : 0)
+  const percent = Math.round((filledCount / (rows.length + 1)) * 100)
+  const next = sections
+    .filter((section) => section.rows.some(([, value]) => !readValue(value)))
+    .sort((a, b) => share(a) - share(b))[0]
+
+  const request = async (path: string, init: RequestInit) => {
+    const response = await fetch(`${API_BASE_URL}/profile/${path}`, {
+      ...init,
+      headers: { Authorization: `Bearer ${window.localStorage.getItem('abhyasi-token')}` },
+    })
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}))
+      throw new Error(typeof body.err === 'string' ? body.err : body.message || 'That did not work. Please try again.')
+    }
+    await Promise.all([refetch(), refreshMember()])
+  }
+
+  const uploadPhoto = async (event: ChangeEvent<HTMLInputElement>, primary: boolean) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      showToast('Please choose a photo.', 'error')
+      return
+    }
+    const body = new FormData()
+    body.append('profilePhoto', file)
+    body.append('primary', String(primary))
+    setUploading(true)
+    try {
+      await request('uploadProfilePic', { method: 'POST', body })
+      showToast('Photo added.', 'success')
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not add the photo.', 'error')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const deletePhoto = async () => {
+    const id = photoToDelete
+    setPhotoToDelete(null)
+    try {
+      await request(`deleteProfilePic/${id}`, { method: 'DELETE' })
+      showToast('Photo deleted.', 'success')
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not delete the photo.', 'error')
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="relative h-80 overflow-hidden rounded-2xl bg-slate-800 sm:h-96">
+        <MemberPhoto
+          src={member.photo}
+          gender={member.gender}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-2xl"
+        />
+        <MemberPhoto
+          src={member.photo}
+          gender={member.gender}
+          alt="Your main photo"
+          className="relative h-full w-full object-contain"
+        />
+        <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-3 bg-gradient-to-t from-slate-950/90 to-transparent px-5 pb-5 pt-20 text-white sm:px-6">
+          <div>
+            <h1 className="font-display text-3xl font-semibold">{profile.basic.name}</h1>
+            <p className="text-[15px] text-white/90">{formatProfileCode(profile.miscellaneous.heartsId)}</p>
+          </div>
+          <div className="flex gap-2">
+            <Link
+              to={`/profile/${member._id}`}
+              className="flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 text-sm font-semibold transition hover:bg-white/30"
+            >
+              <EyeIcon className="h-5 w-5" aria-hidden="true" />
+              Preview
+            </Link>
+            <label className="flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition focus-within:ring-2 focus-within:ring-brand-400 hover:bg-slate-100">
+              <CameraIcon className="h-5 w-5" aria-hidden="true" />
+              {uploading ? 'Uploading…' : 'Change photo'}
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                disabled={uploading}
+                onChange={(event) => void uploadPhoto(event, true)}
+              />
+            </label>
           </div>
         </div>
       </div>
 
-      {/* Image Upload Modal */}
-      {uploadModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" onClick={() => !uploadingImage && setUploadModalOpen(false)}>
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:bg-slate-800" onClick={(e) => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Image Upload</h3>
+      <CompletenessCard percent={percent} next={next} />
+
+      <SectionCard title="Photos" subtitle="Clear photos of your face bring more replies.">
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
+          {photos.map((photo) => (
+            <div key={photo.id} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-slate-200">
+              <MemberPhoto
+                src={photoUrl(member._id, photo.id, 480)}
+                gender={member.gender}
+                alt={photo.primary ? 'Your main photo' : 'Your photo'}
+                className="h-full w-full object-cover object-top"
+              />
+              {photo.primary && (
+                <span className="absolute bottom-2 left-2 rounded-md bg-slate-950/70 px-2 py-0.5 text-xs font-medium text-white">
+                  Main
+                </span>
+              )}
               <button
-                onClick={() => {
-                  if (!uploadingImage) {
-                    setUploadModalOpen(false)
-                    setSelectedFile(null)
-                    if (uploadPreview) {
-                      URL.revokeObjectURL(uploadPreview)
-                    }
-                    setUploadPreview('')
-                    setUploadError(null)
-                  }
-                }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-300"
-                disabled={uploadingImage}
+                type="button"
+                onClick={() => setPhotoToDelete(photo.id)}
+                aria-label="Delete this photo"
+                className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-slate-950/55 text-white transition hover:bg-slate-950/80"
               >
-                <XMarkIcon className="h-5 w-5" />
+                <TrashIcon className="h-4 w-4" />
               </button>
             </div>
+          ))}
+          <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 text-sm font-medium text-slate-700 transition focus-within:border-brand-600 hover:border-brand-500 hover:text-brand-700">
+            <PlusIcon className="h-6 w-6" aria-hidden="true" />
+            {uploading ? 'Uploading…' : 'Add photo'}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={uploading}
+              onChange={(event) => void uploadPhoto(event, photos.length === 0)}
+            />
+          </label>
+        </div>
+      </SectionCard>
 
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
-                  Choose File
-                </label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileSelect}
-                  disabled={uploadingImage}
-                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 file:mr-4 file:rounded-lg file:border-0 file:bg-pink-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-pink-600 hover:file:bg-pink-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-600 dark:bg-slate-700 dark:text-white"
-                />
-                {selectedFile && (
-                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{selectedFile.name}</p>
-                )}
-              </div>
+      {sections.map((section) => (
+        <EditableSection key={section.title} {...section} />
+      ))}
 
-              {uploadPreview && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900">
-                  <img
-                    src={uploadPreview}
-                    alt="Preview"
-                    className="mx-auto max-h-48 w-full rounded-lg object-contain"
-                  />
-                </div>
-              )}
-
-              {uploadError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600 dark:border-red-800 dark:bg-red-900/20 dark:text-red-400">
-                  {uploadError}
-                </div>
-              )}
-
-              <div className="flex gap-3">
-                <Button
-                  onClick={uploadProfileImage}
-                  disabled={!selectedFile || uploadingImage}
-                  className="flex-1"
-                >
-                  {uploadingImage ? 'Uploading...' : 'Upload Image'}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setUploadModalOpen(false)
-                    setSelectedFile(null)
-                    if (uploadPreview) {
-                      URL.revokeObjectURL(uploadPreview)
-                    }
-                    setUploadPreview('')
-                    setUploadError(null)
-                  }}
-                  disabled={uploadingImage}
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Photo Gallery Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Photos</h2>
-        </div>
-        {profile.miscellaneous.profilePic && profile.miscellaneous.profilePic.length > 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {/* Display existing photos */}
-            {profile.miscellaneous.profilePic.map((pic) => {
-              // Use clientID for image URL (same as other parts of the app)
-              const imageUrl = `https://backendapp.connectingheart.co.in/api/profile/file/${clientID}/${pic.id}`
-              const isDeleting = deletingPhotoId === pic.id
-              return (
-                <div key={pic.id || pic._id} className="relative group aspect-square rounded-lg overflow-hidden border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-                  <img
-                    src={imageUrl}
-                    alt="Profile"
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null
-                      e.currentTarget.src = getGenderPlaceholder(userProfile?.gender || 'M')
-                    }}
-                  />
-                  {pic.primary && (
-                    <div className="absolute top-2 left-2 bg-pink-500 text-white text-xs font-semibold px-2 py-1 rounded">
-                      Primary
-                    </div>
-                  )}
-                  <button
-                    onClick={() => !isDeleting && handleDeletePhoto(pic.id)}
-                    disabled={isDeleting}
-                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
-                    aria-label="Delete photo"
-                  >
-                    {isDeleting ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                    ) : (
-                      <XMarkIcon className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              )
-            })}
-            
-            {/* Add More Photos Button */}
-            <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-pink-400 hover:bg-pink-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:border-pink-500 dark:hover:bg-pink-900/20">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoFileSelect}
-                disabled={uploadingPhotoId !== null}
-                className="hidden"
-              />
-              {uploadingPhotoId === 'uploading' ? (
-                <div className="flex flex-col items-center gap-2">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-                  <span className="text-xs text-slate-600 dark:text-slate-400">Uploading...</span>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <svg
-                    className="h-8 w-8 text-slate-400 dark:text-slate-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                  <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Add Photo</span>
-                </div>
-              )}
-            </label>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {/* Show placeholder when no photos */}
-            <div className="aspect-square rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-slate-800 flex items-center justify-center">
-              <div className="text-center">
-                <img
-                  src={getGenderPlaceholder(userProfile?.gender || 'M')}
-                  alt="No photos"
-                  className="h-24 w-24 mx-auto opacity-50"
-                />
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">No photos yet</p>
-              </div>
-            </div>
-            
-            {/* Add More Photos Button */}
-            <label className="relative flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 transition hover:border-pink-400 hover:bg-pink-50 dark:border-slate-600 dark:bg-slate-800 dark:hover:border-pink-500 dark:hover:bg-pink-900/20">
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoFileSelect}
-                disabled={uploadingPhotoId !== null}
-                className="hidden"
-              />
-              {uploadingPhotoId === 'uploading' ? (
-                <div className="flex flex-col items-center gap-2">
-                  <div className="h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-                  <span className="text-xs text-slate-600 dark:text-slate-400">Uploading...</span>
-                </div>
-              ) : (
-                <div className="flex flex-col items-center gap-2">
-                  <svg
-                    className="h-8 w-8 text-slate-400 dark:text-slate-500"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M12 4v16m8-8H4"
-                    />
-                  </svg>
-                  <span className="text-sm font-medium text-slate-600 dark:text-slate-400">Add Photo</span>
-                </div>
-              )}
-            </label>
-          </div>
-        )}
-      </div>
-
-      {/* Profile Details Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Profile Details</h2>
-          <button
-            onClick={() => navigate('/dashboard/editprofilebasic')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow label="Name" value={profile.basic.name || 'Not Filled'} />
-          <DetailRow label="Gender" value={formatGender(userProfile?.gender)} />
-          <DetailRow label="Religion" value={enriched.religionLabel || 'Not Filled'} />
-          <DetailRow label="Mother Tongue" value={enriched.motherTongueLabel || 'Not Filled'} />
-          <DetailRow label="Residential Status" value={enriched.residentialStatusLabel || 'Not Filled'} />
-          <DetailRow label="Country" value={enriched.countryLabel || 'Not Filled'} />
-          <DetailRow label="State" value={enriched.stateLabel || 'Not Filled'} />
-          <DetailRow label="City" value={enriched.cityLabel || 'Not Filled'} />
-          <DetailRow label="Income" value={incomeMap[profile.basic.income] || 'Not Filled'} />
-          <DetailRow label="Caste" value={enriched.castLabel || 'Not Filled'} />
-          <DetailRow label="Height" value={profile.basic.height ? formatHeight(profile.basic.height) : 'Not Filled'} />
-        </div>
-      </div>
-
-      {/* Critical Field Section */}
-      <div className="rounded-3xl border border-yellow-200 bg-yellow-50 p-6 shadow-sm dark:border-yellow-800 dark:bg-yellow-900/20">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-red-600 dark:text-red-400">
-            Critical Field
-          </h2>
-          {/* <button
-            onClick={() => navigate('/dashboard/personaldetails')}
-            className="rounded-lg bg-yellow-100 p-2 text-yellow-700 transition hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-300"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button> */}
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="Date of Birth"
-            value={profile.critical.dob ? formatDate(profile.critical.dob) : 'Not Filled'}
-            isNotFilled={!profile.critical.dob}
-          />
-          <DetailRow
-            label="Marital Status"
-            value={enriched.maritalStatusLabel || 'Not Filled'}
-            isNotFilled={!profile.critical.maritalStatus}
-          />
-        </div>
-      </div>
-
-      {/* About Me Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">About Me</h2>
-          <button
-            onClick={() => navigate('/dashboard/editabout')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="Tell us About YourSelf"
-            value={profile.about.description || profile.about.aboutYourself || 'Not Filled'}
-            isNotFilled={!profile.about.description && !profile.about.aboutYourself}
-          />
-          <DetailRow
-            label="Profile Managed By"
-            value={enriched.managedByLabel || 'Not Filled'}
-            isNotFilled={!profile.about.managedBy}
-          />
-          <DetailRow
-            label="Disability"
-            value={enriched.disabilityLabel || 'Not Filled'}
-            isNotFilled={!profile.about.disability}
-          />
-          <DetailRow
-            label="Body Type"
-            value={enriched.bodyTypeLabel || 'Not Filled'}
-            isNotFilled={!profile.about.bodyType}
-          />
-          <DetailRow
-            label="Thalassemia"
-            value={enriched.thalassemiaLabel || 'Not Filled'}
-            isNotFilled={!profile.about.thalassemia}
-          />
-          <DetailRow
-            label="HIV Positive"
-            value={formatYesNo(profile.about.hivPositive)}
-            isNotFilled={!profile.about.hivPositive}
-          />
-        </div>
-      </div>
-
-      {/* Education Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Education</h2>
-          <button
-            onClick={() => navigate('/dashboard/editeducation')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="About My Education"
-            value={profile.education.aboutEducation || 'Not Filled'}
-            isNotFilled={!profile.education.aboutEducation}
-          />
-          <DetailRow label="Qualification" value={enriched.qualificationLabel || 'Not Filled'} />
-          <DetailRow
-            label="Other UG Degree"
-            value={profile.education.otherUGDegree || 'Not Filled'}
-            isNotFilled={!profile.education.otherUGDegree}
-          />
-          <DetailRow
-            label="School"
-            value={profile.education.school || 'Not Filled'}
-            isNotFilled={!profile.education.school}
-          />
-        </div>
-      </div>
-
-      {/* Career Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Career</h2>
-          <button
-            onClick={() => navigate('/dashboard/editcareer')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="About My Career"
-            value={profile.career.aboutMyCareer || 'Not Filled'}
-            isNotFilled={!profile.career.aboutMyCareer}
-          />
-          <DetailRow
-            label="Employed In"
-            value={enriched.employedInLabel || 'Not Filled'}
-            isNotFilled={!profile.career.employed_in}
-          />
-          <DetailRow
-            label="Occupation"
-            value={enriched.occupationLabel || 'Not Filled'}
-            isNotFilled={!profile.career.occupation}
-          />
-          <DetailRow
-            label="Organisation Name"
-            value={profile.career.organisationName || 'Not Filled'}
-            isNotFilled={!profile.career.organisationName}
-          />
-          <DetailRow
-            label="Interested In Settling Abroad"
-            value={enriched.interestedInSettlingAbroadLabel || 'Not Filled'}
-            isNotFilled={!profile.career.interestedInSettlingAbroad}
-          />
-        </div>
-      </div>
-
-      {/* Family Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Family</h2>
-          <button
-            onClick={() => navigate('/dashboard/editfamily')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="About My Family"
-            value={profile.family.aboutMyFamily || profile.family.aboutFamily || 'Not Filled'}
-            isNotFilled={!profile.family.aboutMyFamily && !profile.family.aboutFamily}
-          />
-          <DetailRow
-            label="Family Status"
-            value={enriched.familyStatusLabel || 'Not Filled'}
-            isNotFilled={!profile.family.familyStatus}
-          />
-          <DetailRow
-            label="Family Type"
-            value={enriched.familyTypeLabel || 'Not Filled'}
-            isNotFilled={!profile.family.familyType}
-          />
-          <DetailRow
-            label="Family Values"
-            value={enriched.familyValuesLabel || 'Not Filled'}
-            isNotFilled={!profile.family.familyValues}
-          />
-          <DetailRow
-            label="Family Income"
-            value={enriched.familyIncomeLabel || 'Not Filled'}
-            isNotFilled={!profile.family.familyIncome}
-          />
-          <DetailRow
-            label="Father Is"
-            value={enriched.fatherOccupationLabel || 'Not Filled'}
-            isNotFilled={!profile.family.fatherOccupation}
-          />
-          <DetailRow
-            label="Mother Is"
-            value={enriched.motherOccupationLabel || 'Not Filled'}
-            isNotFilled={!profile.family.motherOccupation}
-          />
-          <DetailRow
-            label="Brothers"
-            value={profile.family.brothers || 'Not Filled'}
-            isNotFilled={!profile.family.brothers}
-          />
-          <DetailRow
-            label="Married Brothers"
-            value={profile.family.marriedBrothers || 'Not Filled'}
-            isNotFilled={!profile.family.marriedBrothers}
-          />
-          <DetailRow
-            label="Sisters"
-            value={profile.family.sisters || 'Not Filled'}
-            isNotFilled={!profile.family.sisters}
-          />
-          <DetailRow
-            label="Married Sisters"
-            value={profile.family.marriedSisters || 'Not Filled'}
-            isNotFilled={!profile.family.marriedSisters}
-          />
-          <DetailRow
-            label="Gothra"
-            value={profile.family.gothra || 'Not Filled'}
-            isNotFilled={!profile.family.gothra}
-          />
-          <DetailRow
-            label="Living With Parents"
-            value={formatYesNo(profile.family.livingWithParents) || 'Not Filled'}
-            isNotFilled={!profile.family.livingWithParents}
-          />
-          <DetailRow
-            label="Family Based"
-            value={enriched.familyBasedOutOfLabel || 'Not Filled'}
-            isNotFilled={!profile.family.familyBasedOutOf}
-          />
-        </div>
-      </div>
-
-      {/* Contact Details Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Contact Details</h2>
-          <button
-            onClick={() => navigate('/dashboard/editcontact')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow label="Mobile Number" value={profile.contact.phoneNumber || 'Not Filled'} />
-          <DetailRow label="Email Id" value={profile.contact.email || 'Not Filled'} />
-          <DetailRow
-            label="Alternate Mobile No"
-            value={profile.contact.altMobileNumber || profile.contact.alternateMobileNo || 'Not Filled'}
-            isNotFilled={!profile.contact.altMobileNumber && !profile.contact.alternateMobileNo}
-          />
-          <DetailRow
-            label="Alternate Email Id"
-            value={profile.contact.alternateEmail || profile.contact.alternateEmailId || 'Not Filled'}
-            isNotFilled={!profile.contact.alternateEmail && !profile.contact.alternateEmailId}
-          />
-          <DetailRow
-            label="Landline"
-            value={profile.contact.landline || 'Not Filled'}
-            isNotFilled={!profile.contact.landline}
-          />
-        </div>
-      </div>
-
-      {/* Horoscope Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Horoscope</h2>
-          <button
-            onClick={() => navigate('/dashboard/edithoroscope')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-3">
-          <DetailRow
-            label="Rashi"
-            value={enriched.rashiLabel || 'Not Filled'}
-            isNotFilled={!profile.horoscope.rashi}
-          />
-          <DetailRow
-            label="Nakshatra"
-            value={enriched.nakshatraLabel || 'Not Filled'}
-            isNotFilled={!profile.horoscope.nakshatra}
-          />
-          <DetailRow
-            label="Place Of Birth"
-            value={
-              [placeOfBirthLabels.cityLabel, placeOfBirthLabels.stateLabel, placeOfBirthLabels.countryLabel]
-                .filter(Boolean)
-                .join(', ') || 'Not Filled'
-            }
-            isNotFilled={!profile.horoscope.cityOfBirth && !profile.horoscope.stateOfBirth && !profile.horoscope.countryOfBirth}
-          />
-          <DetailRow
-            label="Time of Birth"
-            value={profile.horoscope.timeOfBirth || 'Not Filled'}
-            isNotFilled={!profile.horoscope.timeOfBirth}
-          />
-          <DetailRow label="Manglik" value={enriched.manglikLabel || 'Not Filled'} />
-          <DetailRow label="Horoscope" value={enriched.horoscopeLabel || 'Not Filled'} />
-        </div>
-      </div>
-
-      {/* Life Style Section */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">Life Style</h2>
-          <button
-            onClick={() => navigate('/dashboard/editlifestyle')}
-            className="rounded-lg bg-pink-50 p-2 text-pink-600 transition hover:bg-pink-100 dark:bg-pink-900/20 dark:text-pink-400"
-          >
-            <PencilIcon className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-4 space-y-6">
-          {/* Habits */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Habits</h3>
-            <div className="space-y-3">
-              <DetailRow label="Dietary Habits" value={enriched.dietaryHabitsLabel || 'Not Filled'} />
-              <DetailRow label="Drinking Habits" value={enriched.drinkingHabitsLabel || 'Not Filled'} />
-              <DetailRow label="Smoking Habits" value={enriched.smokingHabitsLabel || 'Not Filled'} />
-            </div>
-          </div>
-
-          {/* Assets */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Assets</h3>
-            <div className="space-y-3">
-              <DetailRow label="Own a House?" value={formatYesNo(profile.lifeStyleData.ownAHouse) || 'Not Filled'} />
-              <DetailRow label="Own a Car?" value={formatYesNo(profile.lifeStyleData.ownACar) || 'Not Filled'} />
-              <DetailRow label="Open to Pets?" value={formatYesNo(profile.lifeStyleData.openToPets) || 'Not Filled'} />
-            </div>
-          </div>
-
-          {/* Other Life Style Preferences */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-700 dark:text-slate-300">Other Life Style Preferences</h3>
-            <div className="space-y-3">
-              <DetailRow
-                label="Languages I Known"
-                value={enriched.languagesLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.languagesLabels || enriched.languagesLabels.length === 0}
-              />
-              <DetailRow
-                label="Hobbies"
-                value={enriched.hobbiesLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.hobbiesLabels || enriched.hobbiesLabels.length === 0}
-              />
-              <DetailRow
-                label="Interests"
-                value={enriched.interestLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.interestLabels || enriched.interestLabels.length === 0}
-              />
-              <DetailRow
-                label="Food i Cook"
-                value={profile.lifeStyleData.foodICook || 'Not Filled'}
-                isNotFilled={!profile.lifeStyleData.foodICook}
-              />
-              <DetailRow
-                label="Favourite Music"
-                value={enriched.favMusicLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.favMusicLabels || enriched.favMusicLabels.length === 0}
-              />
-              <DetailRow
-                label="Favourite Read"
-                value={profile.lifeStyleData.favRead || 'Not Filled'}
-                isNotFilled={!profile.lifeStyleData.favRead}
-              />
-              <DetailRow
-                label="Dress Style"
-                value={enriched.dressLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.dressLabels || enriched.dressLabels.length === 0}
-              />
-              <DetailRow
-                label="Sports"
-                value={enriched.sportsLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.sportsLabels || enriched.sportsLabels.length === 0}
-              />
-              <DetailRow
-                label="Books"
-                value={enriched.booksLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.booksLabels || enriched.booksLabels.length === 0}
-              />
-              <DetailRow
-                label="Favourite Cuisine"
-                value={enriched.cuisineLabels?.join(', ') || 'Not Filled'}
-                isNotFilled={!enriched.cuisineLabels || enriched.cuisineLabels.length === 0}
-              />
-              <DetailRow
-                label="Favourite Movies"
-                value={profile.lifeStyleData.movies || 'Not Filled'}
-                isNotFilled={!profile.lifeStyleData.movies}
-              />
-              <DetailRow
-                label="Favourite Tv Shows"
-                value={profile.lifeStyleData.favTVShow || 'Not Filled'}
-                isNotFilled={!profile.lifeStyleData.favTVShow}
-              />
-              <DetailRow
-                label="Vacation Destination"
-                value={profile.lifeStyleData.vacayDestination || 'Not Filled'}
-                isNotFilled={!profile.lifeStyleData.vacayDestination}
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      <ConfirmModal
+        open={photoToDelete !== null}
+        title="Delete this photo?"
+        description="Other members will no longer see it."
+        confirmLabel="Delete"
+        onCancel={() => setPhotoToDelete(null)}
+        onConfirm={() => void deletePhoto()}
+      />
     </div>
   )
 }
 
-const DetailRow = ({ label, value, isNotFilled }: { label: string; value: string; isNotFilled?: boolean }) => (
-  <div className="flex flex-col gap-1 py-2 sm:flex-row sm:items-start sm:gap-4">
-    <span className="w-full flex-shrink-0 text-sm font-medium text-slate-700 dark:text-slate-300 sm:w-48">
-      {label}:
-    </span>
-    <span
-      className={`flex-1 text-sm ${
-        isNotFilled && value === 'Not Filled' ? 'text-red-500' : 'text-slate-600 dark:text-slate-400'
-      }`}
-    >
-      {value}
-    </span>
-  </div>
-)
+/** How much of a section is filled, from 0 to 1. */
+function share({ rows }: Section) {
+  return rows.filter(([, value]) => readValue(value)).length / rows.length
+}

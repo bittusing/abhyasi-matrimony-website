@@ -1,13 +1,16 @@
+import type { InterestStatus } from './profileView'
+
 // Extended profile data for profile view page
 export type ProfileViewData = {
   id: string
-  profileId: string // e.g., "HEARTS-14407157"
+  profileId: string // e.g., "ABH-100016"
   name: string
   age: number
   height: string
   location: string
   avatar?: string | null
   verified?: boolean
+  goldBadge?: boolean
   gender?: string
 
   // Basic Details
@@ -75,7 +78,6 @@ export type ProfileViewData = {
       isMatched: boolean
       value: string
     }>
-    partnerQualities?: string[]
   }
   // Lifestyle Data
   lifestyleData?: {
@@ -107,7 +109,13 @@ export type ProfileViewData = {
   }>
   isShortlisted?: boolean
   isIgnored?: boolean
+  /** Interest the viewer sent to this member, and the one received from them */
+  sentInterest: InterestStatus | null
+  receivedInterest: InterestStatus | null
+  lastActiveAt?: string
   isUnlocked?: boolean
+  /** Blocked by the viewer */
+  isBlocked?: boolean
   contactDetails?: {
     phoneNumber?: string
     email?: string

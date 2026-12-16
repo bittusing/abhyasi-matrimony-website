@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 export function AuthRedirect() {
   const router = useRouter()
   useEffect(() => {
-    if (window.localStorage.getItem('abhyasi-token')) router.replace('/dashboard')
+    if (window.localStorage.getItem('abhyasi-token')) router.replace('/matches')
   }, [router])
   return null
 }

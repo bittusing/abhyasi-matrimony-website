@@ -8,6 +8,7 @@ import { useUpdateLastActiveScreen } from '../hooks/useUpdateLastActiveScreen'
 import { useUserProfile } from '../hooks/useUserProfile'
 import { useLookup } from '../hooks/useLookup'
 import { showToast } from '../utils/toast'
+import { RegistrationStep } from '../components/forms/RegistrationStep'
 
 type GetUserResponse = {
   code: string
@@ -30,7 +31,7 @@ export const SocialDetailsPage = () => {
   const { fetchLookup, lookupData } = useLookup()
 
   const [formData, setFormData] = useState({
-    maritalStatus: 'Never married',
+    maritalStatus: 'Never Married',
     motherTongue: '',
     religion: 'Hindu',
     cast: '',
@@ -71,16 +72,16 @@ export const SocialDetailsPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            kycverification: '/dashboard/kycverification',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            kycverification: '/register/kycverification',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
             underverification: '/under-verification',
-            dashboard: '/dashboard',
+            dashboard: '/matches',
           }
           
           // If screenName is not socialdetails, redirect to correct page
@@ -100,15 +101,15 @@ export const SocialDetailsPage = () => {
     event.preventDefault()
     setSubmitting(true)
 
+    // The server also accepts a label, so a list that failed to load does not block the member.
+    const codeOf = (options: Array<{ label: string; value: unknown }> | undefined, label: string) =>
+      options?.find((option) => option.label === label)?.value ?? (label || undefined)
+
     try {
       const payload: any = {
-        maritalStatus: formData.maritalStatus
-          ? formData.maritalStatus === 'Never married'
-            ? 'nvm'
-            : formData.maritalStatus.toLowerCase()
-          : undefined,
+        maritalStatus: codeOf(lookupData.maritalStatus, formData.maritalStatus),
         motherTongue: formData.motherTongue || undefined,
-        religion: formData.religion ? formData.religion.toLowerCase().slice(0, 3) : undefined,
+        religion: codeOf(lookupData.religion, formData.religion),
         cast: formData.castNoBar ? undefined : formData.cast || undefined,
         castNoBar: formData.castNoBar,
         horoscope: formData.horoscope || undefined,
@@ -131,20 +132,20 @@ export const SocialDetailsPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            kycverification: '/dashboard/kycverification',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
-            dashboard: '/dashboard',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            kycverification: '/register/kycverification',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
+            dashboard: '/matches',
           }
-          const route = routeMap[screenName] || '/dashboard/kycverification'
+          const route = routeMap[screenName] || '/register/kycverification'
           navigate(route, { replace: true })
         } else {
-          navigate('/dashboard/kycverification', { replace: true })
+          navigate('/register/kycverification', { replace: true })
         }
       } else {
         showToast(response.message || 'Failed to update social details', 'error')
@@ -258,8 +259,8 @@ export const SocialDetailsPage = () => {
 
   if (profileLoading || lookupLoading) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f8f2ff] to-white">
-        <div className="rounded-3xl bg-white/90 px-8 py-12 text-center shadow-2xl">
+      <section className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="rounded-2xl bg-white px-8 py-12 text-center shadow-sm">
           Loading your social details...
         </div>
       </section>
@@ -267,25 +268,14 @@ export const SocialDetailsPage = () => {
   }
 
   return (
-    <section className="min-h-screen bg-gradient-to-b from-[#f8f2ff] via-white to-white py-10">
-      <div className="mx-auto w-full max-w-2xl rounded-[32px] bg-white/95 p-8 shadow-[0_25px_70px_rgba(67,56,202,0.15)]">
-        <div className="space-y-4 text-center">
-          <div className="h-2 rounded-full bg-slate-100">
-            <div className="h-full w-[42%] rounded-full bg-gradient-to-r from-[#ff4f8b] to-[#ffa0d2]" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-500">
-              Step 3 of 7
-            </p>
-            <h1 className="text-2xl font-semibold text-slate-900">Fill in your Social Details</h1>
-            <p className="text-sm text-slate-500">
-              Provide additional information like your marital status, religion, mother tongue and more.
-            </p>
-          </div>
-        </div>
+    <RegistrationStep
+      step={3}
+      title="Social details"
+      subtitle="Your marital status, religion and mother tongue."
+    >
 
         <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
-          <div className="rounded-3xl border border-slate-100 bg-white/90 p-5 shadow-inner">
+          <div className="space-y-5 rounded-2xl bg-white p-5 shadow-sm sm:p-6">
             <ToggleGroup
               label="Marital Status"
               value={formData.maritalStatus}
@@ -339,8 +329,8 @@ export const SocialDetailsPage = () => {
           <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
-              className="text-sm font-semibold text-slate-500 hover:text-slate-700"
-              onClick={() => navigate('/dashboard/careerdetails', { replace: true })}
+              className="min-h-11 px-3 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              onClick={() => navigate('/register/careerdetails', { replace: true })}
             >
               ← Back
             </button>
@@ -349,9 +339,8 @@ export const SocialDetailsPage = () => {
             </Button>
           </div>
         </form>
-      </div>
 
       {renderPickerModal()}
-    </section>
+    </RegistrationStep>
   )
 }

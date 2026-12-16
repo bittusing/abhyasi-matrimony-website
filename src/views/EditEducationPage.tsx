@@ -8,6 +8,7 @@ import { useMyProfileData } from '../hooks/useMyProfileData'
 import { useLookup } from '../hooks/useLookup'
 import { useApiClient } from '../hooks/useApiClient'
 import { showToast } from '../utils/toast'
+import { PageHeader } from '../components/member/PageHeader'
 
 type PickerField = 'qualification'
 
@@ -148,7 +149,7 @@ export const EditEducationPage = () => {
 
       if (response.status === 'success' || response.code === 'CH200') {
         showToast('Profile updated successfully!', 'success')
-        navigate('/dashboard/myprofile')
+        navigate('/my-profile')
       } else {
         throw new Error(response.message || 'Failed to update profile')
       }
@@ -165,7 +166,7 @@ export const EditEducationPage = () => {
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <div className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-pink-500 border-r-transparent"></div>
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">Loading profile...</p>
+          <p className="mt-4 text-sm text-slate-600">Loading profile...</p>
         </div>
       </div>
     )
@@ -173,8 +174,8 @@ export const EditEducationPage = () => {
 
   if (error || !profile) {
     return (
-      <div className="rounded-3xl border border-red-200 bg-red-50 p-6 dark:border-red-800 dark:bg-red-900/20">
-        <p className="text-sm font-medium text-red-600 dark:text-red-400">
+      <div className="rounded-2xl bg-red-50 p-6">
+        <p className="text-sm font-medium text-red-600">
           {error || 'Failed to load profile. Please try refreshing the page.'}
         </p>
       </div>
@@ -187,23 +188,20 @@ export const EditEducationPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white">Edit Profile</h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Update your education information</p>
-      </div>
+      <PageHeader title="Education" backTo="/my-profile" backLabel="Back to your profile" />
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <div className="space-y-4">
             {/* About My Education */}
-            <label className="space-y-1">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-200">About My Education</span>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium text-slate-700">About My Education</span>
               <textarea
                 value={formData.aboutEducation}
                 onChange={(e) => setFormData((prev) => ({ ...prev, aboutEducation: e.target.value }))}
                 rows={6}
                 maxLength={maxCharacters}
-                className={`w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white ${
+                className={`w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 ${
                   isOverLimit ? 'border-red-300 focus:border-red-500' : ''
                 }`}
                 placeholder="Tell us about your education..."
@@ -238,9 +236,9 @@ export const EditEducationPage = () => {
           </div>
         </div>
 
-        <div className="flex justify-center">
-          <Button type="submit" size="lg" disabled={submitting} className="w-full max-w-md">
-            {submitting ? 'Updating...' : 'Update'}
+        <div className="save-bar">
+          <Button type="submit" size="lg" disabled={submitting} fullWidth>
+            {submitting ? 'Saving…' : 'Save'}
           </Button>
         </div>
       </form>

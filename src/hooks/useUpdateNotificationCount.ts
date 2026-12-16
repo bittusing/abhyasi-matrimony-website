@@ -3,6 +3,7 @@ import { useApiClient } from './useApiClient'
 
 export type NotificationType =
   | 'interestReceived'
+  | 'acceptedMe'
   | 'interestSent'
   | 'unlockedProfiles'
   | 'iDeclined'

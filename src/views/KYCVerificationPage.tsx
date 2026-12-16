@@ -7,6 +7,7 @@ import { useApiClient } from '../hooks/useApiClient'
 import { useUpdateLastActiveScreen } from '../hooks/useUpdateLastActiveScreen'
 import { showToast } from '../utils/toast'
 import { ShieldCheckIcon, CheckCircleIcon } from '@heroicons/react/24/outline'
+import { RegistrationStep } from '../components/forms/RegistrationStep'
 
 type GetUserResponse = {
   code: string
@@ -68,7 +69,7 @@ export const KYCVerificationPage = () => {
           if (countryCode && countryCode !== '+91') {
             showToast('Aadhar verification is only for Indian users. Proceeding to next step.', 'success')
             await updateLastActiveScreen('srcmdetails')
-            navigate('/dashboard/srcmdetails', { replace: true })
+            navigate('/register/srcmdetails', { replace: true })
             return
           }
 
@@ -76,23 +77,23 @@ export const KYCVerificationPage = () => {
           if (userKycStatus === 'verified') {
             showToast('KYC already verified', 'success')
             await updateLastActiveScreen('srcmdetails')
-            navigate('/dashboard/srcmdetails', { replace: true })
+            navigate('/register/srcmdetails', { replace: true })
             return
           }
 
           // Check if should be on this page
           if (screenName && screenName.toLowerCase() !== 'kycverification') {
             const routeMap: Record<string, string> = {
-              personaldetails: '/dashboard/personaldetails',
-              careerdetails: '/dashboard/careerdetails',
-              socialdetails: '/dashboard/socialdetails',
-              kycverification: '/dashboard/kycverification',
-              srcmdetails: '/dashboard/srcmdetails',
-              familydetails: '/dashboard/familydetails',
-              partnerpreferences: '/dashboard/partnerpreferences',
-              aboutyou: '/dashboard/aboutyou',
+              personaldetails: '/register/personaldetails',
+              careerdetails: '/register/careerdetails',
+              socialdetails: '/register/socialdetails',
+              kycverification: '/register/kycverification',
+              srcmdetails: '/register/srcmdetails',
+              familydetails: '/register/familydetails',
+              partnerpreferences: '/register/partnerpreferences',
+              aboutyou: '/register/aboutyou',
               underverification: '/under-verification',
-              dashboard: '/dashboard',
+              dashboard: '/matches',
             }
             
             if (screenName.toLowerCase() !== 'kycverification' && routeMap[screenName.toLowerCase()]) {
@@ -103,9 +104,9 @@ export const KYCVerificationPage = () => {
 
           setKycStatus(userKycStatus || 'pending')
         }
+        setLoading(false)
       } catch (error) {
         console.error('Error checking KYC status:', error)
-      } finally {
         setLoading(false)
       }
     }
@@ -169,7 +170,7 @@ export const KYCVerificationPage = () => {
         await updateLastActiveScreen('srcmdetails')
         
         setTimeout(() => {
-          navigate('/dashboard/srcmdetails', { replace: true })
+          navigate('/register/srcmdetails', { replace: true })
         }, 2000)
       } else {
         throw new Error(response.message || 'OTP verification failed')
@@ -182,8 +183,8 @@ export const KYCVerificationPage = () => {
 
   if (loading) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f8f2ff] to-white">
-        <div className="rounded-3xl bg-white/90 px-8 py-12 text-center shadow-2xl">
+      <section className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="rounded-2xl bg-white px-8 py-12 text-center shadow-sm">
           Checking Aadhar status...
         </div>
       </section>
@@ -192,8 +193,8 @@ export const KYCVerificationPage = () => {
 
   if (kycStatus === 'verified') {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f8f2ff] to-white">
-        <div className="rounded-3xl bg-white/90 px-8 py-12 text-center shadow-2xl">
+      <section className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="rounded-2xl bg-white px-8 py-12 text-center shadow-sm">
           <CheckCircleIcon className="mx-auto h-16 w-16 text-green-500" />
           <h2 className="mt-4 text-2xl font-semibold text-slate-900">Aadhar Verified!</h2>
           <p className="mt-2 text-slate-600">Redirecting to next step...</p>
@@ -203,26 +204,11 @@ export const KYCVerificationPage = () => {
   }
 
   return (
-    <section className="min-h-screen bg-gradient-to-b from-[#f8f2ff] via-white to-white py-10">
-      <div className="mx-auto w-full max-w-2xl rounded-[32px] bg-white/95 p-8 shadow-[0_25px_70px_rgba(67,56,202,0.15)]">
-        {/* Header */}
-        <div className="space-y-4 text-center">
-          <div className="h-2 rounded-full bg-slate-100">
-            <div className="h-full w-[42%] rounded-full bg-gradient-to-r from-[#ff4f8b] to-[#ffa0d2]" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-500">
-              Step 3.5 of 7
-            </p>
-            <div className="flex items-center justify-center gap-3">
-              <ShieldCheckIcon className="h-8 w-8 text-pink-500" />
-              <h1 className="text-2xl font-semibold text-slate-900">Aadhar Verification</h1>
-            </div>
-            <p className="text-sm text-slate-500">
-              Verify your identity using Aadhaar for a secure experience
-            </p>
-          </div>
-        </div>
+    <RegistrationStep
+      step={4}
+      title="Verify your identity"
+      subtitle="Verify with Aadhaar to get a Verified badge on your profile."
+    >
 
         {/* Info Card */}
         <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
@@ -248,7 +234,7 @@ export const KYCVerificationPage = () => {
 
         {/* Form */}
         <form className="mt-8 space-y-6" onSubmit={handleGenerateOtp}>
-          <div className="rounded-3xl border border-slate-100 bg-white/90 p-6 shadow-inner">
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-4 flex items-center gap-2">
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-pink-100">
                 <span className="text-lg font-bold text-pink-600">1</span>
@@ -281,7 +267,7 @@ export const KYCVerificationPage = () => {
           </div>
 
           {/* Steps Preview */}
-          <div className="rounded-3xl border border-slate-100 bg-slate-50/50 p-6">
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
             <p className="mb-4 text-sm font-semibold text-slate-700">Verification Steps:</p>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
@@ -311,8 +297,8 @@ export const KYCVerificationPage = () => {
           <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
-              className="text-sm font-semibold text-slate-500 hover:text-slate-700"
-              onClick={() => navigate('/dashboard/socialdetails', { replace: true })}
+              className="min-h-11 px-3 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              onClick={() => navigate('/register/socialdetails', { replace: true })}
             >
               ← Back
             </button>
@@ -321,7 +307,6 @@ export const KYCVerificationPage = () => {
             </Button>
           </div>
         </form>
-      </div>
 
       {/* OTP Modal */}
       <OtpModal
@@ -332,6 +317,6 @@ export const KYCVerificationPage = () => {
         }}
         onVerify={handleVerifyOtp}
       />
-    </section>
+    </RegistrationStep>
   )
 }

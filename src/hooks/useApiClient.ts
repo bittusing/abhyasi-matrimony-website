@@ -1,17 +1,34 @@
 import { useCallback } from 'react'
-import { useNavigate } from '@/lib/router'
-import { showToast } from '../utils/toast'
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 type RequestConfig = Omit<RequestInit, 'method'>
+
+type ApiErrorDetails = {
+  /** The action needs a plan, or the plan has none of this feature left */
+  redirectToMembership?: boolean
+  /** The current plan does not include this feature */
+  upgradeRequired?: boolean
+  count?: number
+}
+
+/** A failed API call. `message` is the server's text and is safe to show to the member. */
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly details: ApiErrorDetails = {},
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
 
 /**
  * Lightweight API client hook to keep networking concerns outside UI components.
  */
 export const useApiClient = () => {
   const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:3856'
-  const navigate = useNavigate()
   const request = useCallback(
     async <TResponse>(
       path: string,
@@ -40,55 +57,27 @@ export const useApiClient = () => {
 
       if (!response.ok) {
         let errorMessage = response.statusText || 'Unknown error'
-        
-        // Try to read error response as JSON first, then fallback to text
-        const contentType = response.headers.get('content-type')
-        const isJson = contentType?.includes('application/json')
+        let details: ApiErrorDetails = {}
+
         try {
-          if (isJson) {
-            const errorPayload = await response.json()
-            console.log("errorPayload",errorPayload);
-            // Handle structured error responses
-            // Check if err is a string (e.g., "User data not found. Please signup to proceed.")
-            if (typeof errorPayload.err === 'string') {
-              errorMessage = errorPayload.err
-            }
-            // Check if err is an object with msg property
-            else if (errorPayload.err?.msg) {
-              errorMessage = errorPayload.err.msg
-            }
-            // Check for redirectToMembership in err object
-            else if((errorPayload.err as any)?.redirectToMembership) {
-              const membershipMessage = errorPayload.err?.msg || 'Please renew your membership in order to unlock further profiles.'
-              showToast(membershipMessage, 'error')
-              errorMessage = membershipMessage
-              setTimeout(() => {
-                navigate('/dashboard/membership')
-              }, 500)
-            }
-            // Check for message property
-            else if (errorPayload.message) {
-              errorMessage = errorPayload.message
-            }
-            // Check for error property
-            else if (errorPayload.error) {
-              errorMessage = errorPayload.error
-            }
-            // If errorPayload itself is a string
-            else if (typeof errorPayload === 'string') {
-              errorMessage = errorPayload
-            }
+          if (response.headers.get('content-type')?.includes('application/json')) {
+            const payload = await response.json()
+            if (payload?.err && typeof payload.err === 'object') details = payload.err
+            errorMessage =
+              (typeof payload === 'string' && payload) ||
+              (typeof payload?.err === 'string' && payload.err) ||
+              payload?.err?.msg ||
+              payload?.message ||
+              payload?.error ||
+              errorMessage
           } else {
-            const errorText = await response.text()
-            if (errorText) {
-              errorMessage = errorText
-            }
+            errorMessage = (await response.text()) || errorMessage
           }
         } catch {
-          // If parsing fails, use default error message
+          // Unreadable body: keep the status text
         }
-        
-        throw new Error(`API ${response.status}: ${errorMessage}`)
+
+        throw new ApiError(errorMessage, response.status, details)
       }
 
       if (response.status === 204) {
@@ -97,7 +86,7 @@ export const useApiClient = () => {
 
       return (await response.json()) as TResponse
     },
-    [baseUrl, navigate],
+    [baseUrl],
   )
 
   const withBody = useCallback(

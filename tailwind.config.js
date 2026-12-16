@@ -85,8 +85,8 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Outfit"', 'Inter', 'system-ui', 'sans-serif'],
-        body: ['"Inter"', 'system-ui', 'sans-serif'],
+        display: ['var(--font-outfit)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
+        body: ['var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       boxShadow: {
         floating: '0 20px 45px -20px rgba(15, 23, 42, 0.45)',

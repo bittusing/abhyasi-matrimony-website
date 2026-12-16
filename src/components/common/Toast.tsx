@@ -29,19 +29,19 @@ export const Toast = ({
 
   return (
     <div
-      className={`min-w-[240px] rounded-2xl border border-white/70 bg-white p-4 text-sm text-slate-800 shadow-2xl shadow-slate-900/20 ${className ?? ''}`}
+      className={`w-full rounded-2xl border border-white/70 bg-white p-4 text-sm text-slate-800 shadow-2xl shadow-slate-900/20 ${className ?? ''}`}
     >
       <div className="flex items-start gap-3">
         {isSuccess ? (
-          <CheckCircleIcon className={`h-5 w-5 ${iconClass}`} />
+          <CheckCircleIcon className={`h-5 w-5 flex-shrink-0 ${iconClass}`} />
         ) : (
-          <ExclamationTriangleIcon className={`h-5 w-5 ${iconClass}`} />
+          <ExclamationTriangleIcon className={`h-5 w-5 flex-shrink-0 ${iconClass}`} />
         )}
-        <div className="flex-1 text-sm font-medium">{message}</div>
+        <div className="min-w-0 flex-1 break-words text-sm font-medium">{message}</div>
         <button
           type="button"
           aria-label="Dismiss notification"
-          className="text-slate-400 transition hover:text-slate-600"
+          className="-m-2 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-slate-500 transition hover:text-slate-800"
           onClick={onClose}
         >
           <XMarkIcon className="h-4 w-4" />

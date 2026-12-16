@@ -16,6 +16,7 @@ import {
   partnerManglikOptions as defaultManglikOptions,
 } from '../data/registerOptions'
 import { showToast } from '../utils/toast'
+import { PageHeader } from '../components/member/PageHeader'
 
 type PartnerPreferenceApiResponse = {
   code: string
@@ -230,8 +231,8 @@ export const PartnerPreferenceEditPage = () => {
 
   if (pageLoading) {
     return (
-      <section className="section-shell pt-10 pb-12 sm:pt-12 lg:py-24">
-        <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <section className="">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6 text-center">
           <p className="text-sm font-medium text-slate-500">Loading partner preferences...</p>
         </div>
       </section>
@@ -239,24 +240,18 @@ export const PartnerPreferenceEditPage = () => {
   }
 
   return (
-    <section className="section-shell pt-10 pb-16 sm:pt-12 lg:py-24">
-      <div className="space-y-6">
-        <header className="rounded-3xl border border-pink-100 bg-white px-6 py-5 shadow-sm">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-pink-400">Abhyasi Matrimony</p>
-              <h1 className="font-display text-2xl font-semibold text-slate-900">Partner Preferences</h1>
-              <p className="text-sm text-slate-500">Update your ideal partner criteria anytime.</p>
-            </div>
-            <span className="rounded-full bg-pink-50 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-pink-600">
-              Preferences saved
-            </span>
-          </div>
-        </header>
+    <section>
+      <div>
+        <PageHeader
+          title="Partner preference"
+          subtitle="We use this to choose your matches and daily picks."
+          backTo="/my-profile"
+          backLabel="Back to your profile"
+        />
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="space-y-8 rounded-2xl bg-white p-5 shadow-sm sm:p-6"
         >
           <RangeGroup
             label="Age"
@@ -378,7 +373,7 @@ export const PartnerPreferenceEditPage = () => {
               Cancel
             </Button>
             <Button type="submit" size="lg" disabled={submitting}>
-              {submitting ? 'Saving...' : 'Update'}
+              {submitting ? 'Saving…' : 'Save'}
             </Button>
           </div>
         </form>
@@ -418,7 +413,7 @@ const RangeGroup = ({
   onMinChange: (value: string) => void
   onMaxChange: (value: string) => void
 }) => (
-  <div className="space-y-3 rounded-3xl border border-slate-100 bg-slate-50/50 p-4 shadow-inner shadow-white">
+  <div className="space-y-3">
     <p className="text-sm font-semibold text-slate-900">{label}</p>
     <div className="grid gap-4 md:grid-cols-2">
       <SelectInput
@@ -452,12 +447,12 @@ const SelectInput = ({
   options: LookupOption[]
   onChange: (value: string) => void
 }) => (
-  <label className="space-y-1">
+  <label className="block space-y-2">
     <span className="text-sm font-medium text-slate-600">{label}</span>
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500"
+      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
     >
       <option value="">{placeholder}</option>
       {options.map((option) => (
@@ -503,7 +498,7 @@ const MultiSelectField = ({
   return (
     <div className="space-y-2">
       <p className="text-sm font-medium text-slate-600">{label}</p>
-      <div className="relative rounded-2xl border border-slate-200 bg-white p-3">
+      <div className="relative rounded-lg border border-slate-300 bg-white p-2.5">
         <div className="flex flex-wrap gap-2">
           {selectedValues.map((value) => {
             const option = options.find((item) => item.value === value)
@@ -517,7 +512,7 @@ const MultiSelectField = ({
                 <button
                   type="button"
                   onClick={() => handleRemove(value)}
-                  className="text-base leading-none text-pink-500"
+                  className="-my-1 -mr-3 flex h-9 w-9 items-center justify-center rounded-full text-lg leading-none text-pink-600 hover:bg-pink-100"
                   aria-label={`Remove ${displayLabel}`}
                 >
                   ×
@@ -527,7 +522,7 @@ const MultiSelectField = ({
           })}
           <button
             type="button"
-            className="min-w-[160px] flex-1 rounded-full border border-dashed border-slate-300 px-3 py-1 text-left text-sm text-slate-500 hover:border-pink-400 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500"
+            className="min-w-[160px] flex-1 rounded-full border border-dashed border-slate-300 px-3 py-1 text-left text-sm text-slate-500 hover:border-pink-400 hover:text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
             onClick={() => setIsOpen((prev) => !prev)}
           >
             {availableOptions.length ? placeholder : 'No options available'}

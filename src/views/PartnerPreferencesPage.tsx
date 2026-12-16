@@ -18,6 +18,8 @@ import {
   horoscopeOptions as defaultHoroscopeOptions,
   partnerManglikOptions as defaultManglikOptions,
 } from '../data/registerOptions'
+import { RegistrationStep } from '../components/forms/RegistrationStep'
+import { Spinner } from '../components/common/Spinner'
 
 type GetUserResponse = {
   code: string
@@ -165,15 +167,15 @@ export const PartnerPreferencesPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
             underverification: '/under-verification',
-            dashboard: '/dashboard',
+            dashboard: '/matches',
           }
 
           if (screenName !== 'partnerpreferences' && routeMap[screenName]) {
@@ -268,15 +270,15 @@ export const PartnerPreferencesPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
             underverification: '/under-verification',
-            dashboard: '/dashboard',
+            dashboard: '/matches',
           }
           const route = routeMap[screenName] || '/under-verification'
           navigate(route, { replace: true })
@@ -297,29 +299,19 @@ export const PartnerPreferencesPage = () => {
 
   if (profileLoading || pageLoading) {
     return (
-      <section className="space-y-8">
-        <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-sm text-slate-600 dark:text-slate-300">Loading partner preferences...</p>
-        </header>
-      </section>
+      <div className="flex min-h-screen items-center justify-center bg-slate-100">
+        <Spinner label="Loading" />
+      </div>
     )
   }
 
   return (
-    <section className="space-y-8">
-      <header className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h1 className="font-display text-3xl font-semibold text-slate-900 dark:text-white">
-          Partner Preferences
-        </h1>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Update your ideal partner criteria to find the perfect match.
-        </p>
-      </header>
+    <RegistrationStep step={7} title="Partner preference" subtitle="We use this to choose your matches.">
 
-      <form className="space-y-6" onSubmit={handleSubmit}>
+      <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
         {/* Basic Preferences Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Basic Preferences</h2>
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-6 text-xl font-semibold text-slate-900">Basic Preferences</h2>
           <div className="space-y-6">
         <RangeGroup
           label="Age"
@@ -357,8 +349,8 @@ export const PartnerPreferencesPage = () => {
         </div>
 
         {/* Location & Background Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Location & Background</h2>
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-6 text-xl font-semibold text-slate-900">Location & Background</h2>
           <div className="grid gap-4 md:grid-cols-2">
           <MultiSelectField
             label="Country"
@@ -392,8 +384,8 @@ export const PartnerPreferencesPage = () => {
         </div>
 
         {/* Religion & Family Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Religion & Family</h2>
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-6 text-xl font-semibold text-slate-900">Religion & Family</h2>
           <div className="space-y-6">
         <CheckboxGroup
           label="Religion"
@@ -429,8 +421,8 @@ export const PartnerPreferencesPage = () => {
         </div>
 
         {/* Horoscope Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="mb-6 text-xl font-semibold text-slate-900 dark:text-white">Horoscope</h2>
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+          <h2 className="mb-6 text-xl font-semibold text-slate-900">Horoscope</h2>
           <div className="grid gap-4 md:grid-cols-2">
           <MultiSelectField
             label="Horoscope"
@@ -449,12 +441,12 @@ export const PartnerPreferencesPage = () => {
         </div>
 
         {/* Submit Button Card */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="ghost"
-              onClick={() => navigate('/dashboard', { replace: true })}
+              onClick={() => navigate('/matches', { replace: true })}
             >
               Cancel
             </Button>
@@ -464,7 +456,7 @@ export const PartnerPreferencesPage = () => {
           </div>
           </div>
         </form>
-    </section>
+    </RegistrationStep>
   )
 
   function handleToggle(key: MultiValueKey, value: string) {
@@ -499,8 +491,8 @@ const RangeGroup = ({
   onMinChange: (value: string) => void
   onMaxChange: (value: string) => void
 }) => (
-  <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-700 dark:bg-slate-800/50">
-    <p className="text-sm font-semibold text-slate-900 dark:text-white">{label}</p>
+  <div className="space-y-3 rounded-xl border border-slate-200 p-4">
+    <p className="text-sm font-semibold text-slate-900">{label}</p>
     <div className="grid gap-4 md:grid-cols-2">
       <SelectInput
         label={minLabel}
@@ -533,12 +525,12 @@ const SelectInput = ({
   options: LookupOption[]
   onChange: (value: string) => void
 }) => (
-  <label className="space-y-1">
-    <span className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</span>
+  <label className="block space-y-2">
+    <span className="block text-sm font-medium text-slate-700">{label}</span>
     <select
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 focus:border-pink-500 focus:outline-none focus:ring-2 focus:ring-pink-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
     >
       <option value="">{placeholder}</option>
       {options.map((option) => (
@@ -583,8 +575,8 @@ const MultiSelectField = ({
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</p>
-      <div className="relative rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800">
+      <p className="text-sm font-medium text-slate-700">{label}</p>
+      <div className="relative rounded-lg border border-slate-300 bg-white p-2.5">
         <div className="flex flex-wrap gap-2">
           {selectedValues.map((value) => {
             const option = options.find((item) => item.value === value)
@@ -592,13 +584,13 @@ const MultiSelectField = ({
             return (
               <span
                 key={`${label}-${value}`}
-                className="inline-flex items-center gap-2 rounded-full bg-pink-50 px-3 py-1 text-sm font-medium text-pink-600 dark:bg-pink-900/30 dark:text-pink-400"
+                className="inline-flex items-center gap-2 rounded-full bg-pink-50 px-3 py-1 text-sm font-medium text-pink-600"
               >
                 {displayLabel}
                 <button
                   type="button"
                   onClick={() => handleRemove(value)}
-                  className="text-base leading-none text-pink-500 dark:text-pink-400"
+                  className="-my-1 -mr-3 flex h-9 w-9 items-center justify-center rounded-full text-lg leading-none text-pink-600 hover:bg-pink-100"
                   aria-label={`Remove ${displayLabel}`}
                 >
                   ×
@@ -608,18 +600,18 @@ const MultiSelectField = ({
           })}
           <button
             type="button"
-            className="min-w-[160px] flex-1 rounded-full border border-dashed border-slate-300 px-3 py-1 text-left text-sm text-slate-500 hover:border-pink-400 hover:text-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500 dark:border-slate-600 dark:text-slate-400 dark:hover:border-pink-500 dark:hover:text-slate-300"
+            className="min-w-[160px] flex-1 rounded-full border border-dashed border-slate-300 px-3 py-1 text-left text-sm text-slate-500 hover:border-pink-400 hover:text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
             onClick={() => setIsOpen((prev) => !prev)}
           >
             {availableOptions.length ? placeholder : 'No options available'}
           </button>
         </div>
         {isOpen && availableOptions.length > 0 && (
-          <div className="absolute left-3 right-3 top-full z-20 mt-2 max-h-60 overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-lg dark:border-slate-700 dark:bg-slate-800">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-3 py-2 dark:border-slate-700 dark:bg-slate-900/80">
+          <div className="absolute left-3 right-3 top-full z-20 mt-2 max-h-60 overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-lg">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-3 py-2">
               <input
                 type="text"
-                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-pink-500 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
+                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-pink-500"
                 placeholder="Search..."
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
@@ -627,13 +619,13 @@ const MultiSelectField = ({
             </div>
             <div className="max-h-48 overflow-y-auto py-1">
               {filteredOptions.length === 0 && (
-                <div className="px-3 py-2 text-xs text-slate-400 dark:text-slate-500">No matches found</div>
+                <div className="px-3 py-2 text-xs text-slate-400">No matches found</div>
               )}
               {filteredOptions.map((option) => (
                 <button
                   key={option.value}
                   type="button"
-                  className="flex w-full items-center justify-between px-3 py-2 text-left text-slate-700 hover:bg-pink-50 dark:text-slate-100 dark:hover:bg-slate-700/50"
+                  className="flex w-full items-center justify-between px-3 py-2 text-left text-slate-700 hover:bg-pink-50"
                   onClick={() => handleAdd(option.value as string)}
                 >
                   <span>{option.label}</span>
@@ -659,13 +651,13 @@ const CheckboxGroup = ({
   onToggle: (value: string) => void
 }) => (
   <div className="space-y-2">
-    <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{label}</p>
+    <p className="text-sm font-medium text-slate-700">{label}</p>
     <div className="flex flex-wrap gap-4">
       {options.map((option) => (
-        <label key={`${label}-${option.value}`} className="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+        <label key={`${label}-${option.value}`} className="inline-flex items-center gap-2 text-sm text-slate-600">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500 dark:border-slate-600 dark:bg-slate-800"
+            className="h-4 w-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500"
             checked={selectedValues.includes(option.value as string)}
             onChange={() => onToggle(option.value as string)}
           />

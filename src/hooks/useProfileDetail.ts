@@ -1,69 +1,28 @@
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useApiClient } from './useApiClient'
-import type { ProfileDetailData, ProfileDetailResponse } from '../types/profileView'
-import { transformProfileDetailV1 } from '../utils/profileDetailTransform'
+import type { ProfileDetailResponse } from '../types/profileView'
 import type { ProfileViewData } from '../types/profile'
+import { transformProfileDetailV1 } from '../utils/profileDetailTransform'
 
-type UseProfileDetailResult = {
-  profile: ProfileViewData | null
-  loading: boolean
-  error: string | null
-  refetch: () => void
-}
-
-export const useProfileDetail = (profileId: string | undefined): UseProfileDetailResult => {
+export const useProfileDetail = (profileId: string | undefined) => {
   const { get } = useApiClient()
   const [profile, setProfile] = useState<ProfileViewData | null>(null)
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchProfileDetail = async () => {
-    if (!profileId) {
-      setError('Profile ID is required')
-      setLoading(false)
-      return
-    }
-
+  const refetch = useCallback(async () => {
+    setError(null)
     try {
-      setLoading(true)
-      setError(null)
-
-      // Use new endpoint getDetailView1
-      const response = await get<ProfileDetailResponse>(`dashboard/getDetailView1/${profileId}`)
-
-      if (response.code === 'CH200' && response.status === 'success' && response.data) {
-        const apiData = response.data
-        try {
-          // Transform directly without lookup calls - all data is already formatted
-          const transformedProfile = transformProfileDetailV1(apiData)
-          setProfile(transformedProfile)
-        } catch (transformError) {
-          console.error('Error transforming profile data:', transformError)
-          throw new Error('Failed to process profile data')
-        }
-      } else {
-        throw new Error('Failed to fetch profile details')
-      }
+      const { data } = await get<ProfileDetailResponse>(`dashboard/getDetailView1/${profileId}`)
+      setProfile(transformProfileDetailV1(data))
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to load profile'
-      setError(errorMessage)
-      console.error('Error fetching profile detail:', err)
-    } finally {
-      setLoading(false)
+      setError(err instanceof Error ? err.message : 'Could not load this profile.')
     }
-  }
+  }, [get, profileId])
 
   useEffect(() => {
-    fetchProfileDetail()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profileId])
+    setProfile(null)
+    void refetch()
+  }, [refetch])
 
-  return {
-    profile,
-    loading,
-    error,
-    refetch: fetchProfileDetail,
-  }
+  return { profile, error, refetch }
 }
-
-

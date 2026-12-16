@@ -1,14 +1,9 @@
-import { createContext, useContext } from 'react'
-import type { ReactNode } from 'react'
-import type { NotificationCounts } from '../hooks/useNotificationCounts'
+import { createContext, useContext, type ReactNode } from 'react'
+import type { useNotificationCounts } from '../hooks/useNotificationCounts'
 
-type NotificationCountContextType = {
-  counts: NotificationCounts
-  loading: boolean
-  refetch: () => void
-}
+type NotificationCounts = ReturnType<typeof useNotificationCounts>
 
-export const NotificationCountContext = createContext<NotificationCountContextType | undefined>(undefined)
+const NotificationCountContext = createContext<NotificationCounts | undefined>(undefined)
 
 export const useNotificationCountContext = () => {
   const context = useContext(NotificationCountContext)
@@ -18,23 +13,6 @@ export const useNotificationCountContext = () => {
   return context
 }
 
-type NotificationCountProviderProps = {
-  children: ReactNode
-  counts: NotificationCounts
-  loading: boolean
-  refetch: () => void
-}
-
-export const NotificationCountProvider = ({
-  children,
-  counts,
-  loading,
-  refetch,
-}: NotificationCountProviderProps) => {
-  return (
-    <NotificationCountContext.Provider value={{ counts, loading, refetch }}>
-      {children}
-    </NotificationCountContext.Provider>
-  )
-}
-
+export const NotificationCountProvider = ({ children, ...value }: NotificationCounts & { children: ReactNode }) => (
+  <NotificationCountContext.Provider value={value}>{children}</NotificationCountContext.Provider>
+)

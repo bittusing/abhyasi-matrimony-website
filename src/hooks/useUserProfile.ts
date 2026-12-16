@@ -1,3 +1,4 @@
+import { photoUrl } from '@/lib/backendUrl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApiClient } from './useApiClient'
 
@@ -13,7 +14,6 @@ type UserProfileApiData = {
   email?: string
   phoneNumber?: string
   heartsId?: number
-  heartCoins?: number
   planName?: string
   description?: string
   isVerified?: boolean
@@ -43,9 +43,7 @@ const buildAvatarUrl = (profilePics: UserProfilePicture[] | undefined, userId: s
   const primaryPic = profilePics.find((pic) => pic.primary) ?? profilePics[0]
   if (!primaryPic?.id) return null
 
-  const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || 'https://backendapp.connectingheart.co.in'
-  const cleanPath = `/api/profile/file/${userId}/${primaryPic.id}`.replace(/\/+/g, '/')
-  return `${baseUrl}${cleanPath}`
+  return photoUrl(userId, primaryPic.id, 480)
 }
 
 export const useUserProfile = () => {

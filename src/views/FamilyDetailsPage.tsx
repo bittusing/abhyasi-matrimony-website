@@ -9,6 +9,7 @@ import { useUpdateLastActiveScreen } from '../hooks/useUpdateLastActiveScreen'
 import { useUserProfile } from '../hooks/useUserProfile'
 import { useLookup } from '../hooks/useLookup'
 import { showToast } from '../utils/toast'
+import { RegistrationStep } from '../components/forms/RegistrationStep'
 
 type GetUserResponse = {
   code: string
@@ -90,15 +91,15 @@ export const FamilyDetailsPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
             underverification: '/under-verification',
-            dashboard: '/dashboard',
+            dashboard: '/matches',
           }
           
           // If screenName is not familydetails, redirect to correct page
@@ -284,19 +285,19 @@ export const FamilyDetailsPage = () => {
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
           const routeMap: Record<string, string> = {
-            personaldetails: '/dashboard/personaldetails',
-            careerdetails: '/dashboard/careerdetails',
-            socialdetails: '/dashboard/socialdetails',
-            srcmdetails: '/dashboard/srcmdetails',
-            familydetails: '/dashboard/familydetails',
-            // partnerpreferences: '/dashboard/partnerpreferences',
-            aboutyou: '/dashboard/aboutyou',
-            dashboard: '/dashboard',
+            personaldetails: '/register/personaldetails',
+            careerdetails: '/register/careerdetails',
+            socialdetails: '/register/socialdetails',
+            srcmdetails: '/register/srcmdetails',
+            familydetails: '/register/familydetails',
+            // partnerpreferences: '/register/partnerpreferences',
+            aboutyou: '/register/aboutyou',
+            dashboard: '/matches',
           }
-          const route = routeMap[screenName] || '/dashboard/aboutyou'
+          const route = routeMap[screenName] || '/register/aboutyou'
           navigate(route, { replace: true })
         } else {
-          navigate('/dashboard/aboutyou', { replace: true })
+          navigate('/register/aboutyou', { replace: true })
         }
       } else {
         showToast(response.message || 'Failed to update family details', 'error')
@@ -327,8 +328,8 @@ export const FamilyDetailsPage = () => {
 
   if (profileLoading || lookupLoading) {
     return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#f8f2ff] to-white">
-        <div className="rounded-3xl bg-white/90 px-8 py-12 text-center shadow-2xl">
+      <section className="flex min-h-screen items-center justify-center bg-slate-100">
+        <div className="rounded-2xl bg-white px-8 py-12 text-center shadow-sm">
           Loading your family details...
         </div>
       </section>
@@ -336,24 +337,15 @@ export const FamilyDetailsPage = () => {
   }
 
   return (
-    <section className="min-h-screen bg-gradient-to-b from-[#f8f2ff] via-white to-white py-10">
-      <div className="mx-auto w-full max-w-2xl rounded-[32px] bg-white/95 p-8 shadow-[0_25px_70px_rgba(67,56,202,0.15)]">
-        <div className="space-y-4 text-center">
-          <div className="h-2 rounded-full bg-slate-100">
-            <div className="h-full w-[70%] rounded-full bg-gradient-to-r from-[#ff4f8b] to-[#ffa0d2]" />
-          </div>
-          <div className="space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-pink-500">
-              Step 5 of 7
-            </p>
-            <h1 className="text-2xl font-semibold text-slate-900">Family details</h1>
-            <p className="text-sm text-slate-500">Provide additional information about your family.</p>
-          </div>
-        </div>
+    <RegistrationStep
+      step={6}
+      title="Family details"
+      subtitle="Tell us about your family."
+    >
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-3xl border border-slate-100 bg-white/90 p-5 shadow-inner">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Family background</p>
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6">
+            <p className="font-display text-lg font-semibold text-slate-900">Family background</p>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <SelectButton
                 label="Family Status"
@@ -385,8 +377,8 @@ export const FamilyDetailsPage = () => {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-slate-100 bg-white/90 p-5 shadow-inner space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Family members</p>
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6 space-y-4">
+            <p className="font-display text-lg font-semibold text-slate-900">Family members</p>
             <div className="grid gap-4 md:grid-cols-2">
               <SelectButton
                 label="Father's Occupation"
@@ -447,8 +439,8 @@ export const FamilyDetailsPage = () => {
             />
           </div>
 
-          <div className="rounded-3xl border border-slate-100 bg-white/90 p-5 shadow-inner space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Additional details</p>
+          <div className="rounded-2xl bg-white p-5 shadow-sm sm:p-6 space-y-4">
+            <p className="font-display text-lg font-semibold text-slate-900">Additional details</p>
             <TextInput
               label="Gothra"
               placeholder="Enter gothra"
@@ -466,8 +458,8 @@ export const FamilyDetailsPage = () => {
           <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
-              className="text-sm font-semibold text-slate-500 hover:text-slate-700"
-              onClick={() => navigate('/dashboard/srcmdetails', { replace: true })}
+              className="min-h-11 px-3 text-sm font-semibold text-slate-500 hover:text-slate-700"
+              onClick={() => navigate('/register/srcmdetails', { replace: true })}
             >
               ← Back
             </button>
@@ -476,9 +468,8 @@ export const FamilyDetailsPage = () => {
             </Button>
           </div>
         </form>
-      </div>
 
       {renderPickerModal()}
-    </section>
+    </RegistrationStep>
   )
 }

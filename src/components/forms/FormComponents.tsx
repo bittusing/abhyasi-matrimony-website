@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ChevronDownIcon } from '@heroicons/react/24/outline'
 import { Button } from '../common/Button'
 
 export const ToggleGroup = ({
@@ -27,8 +28,8 @@ export const ToggleGroup = ({
           onClick={() => onChange(option)}
           className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
             value === option
-              ? 'border-pink-500 bg-pink-50 text-pink-600'
-              : 'border-slate-200 text-slate-500 hover:border-pink-200'
+              ? 'border-brand-600 bg-brand-50 text-brand-700'
+              : 'border-slate-300 text-slate-700 hover:border-slate-400'
           }`}
         >
           {option}
@@ -61,8 +62,8 @@ export const MultiSelectChips = ({
             onClick={() => onToggle(option)}
             className={`rounded-full border px-4 py-2 text-sm font-medium ${
               active
-                ? 'border-pink-500 bg-pink-50 text-pink-600'
-                : 'border-slate-200 text-slate-500'
+                ? 'border-brand-600 bg-brand-50 text-brand-700'
+                : 'border-slate-300 text-slate-700 hover:border-slate-400'
             }`}
           >
             {option}
@@ -86,24 +87,16 @@ export const SelectButton = ({
   onClick: () => void
   disabled?: boolean
 }) => (
-  <label className="space-y-2 text-left">
+  <label className="block space-y-2 text-left">
     <span className="block text-sm font-medium text-slate-700">{label}</span>
     <button
       type="button"
-      className={`flex w-full items-center justify-between rounded-2xl border bg-slate-50 px-4 py-3 text-sm transition ${
-        disabled
-          ? 'cursor-not-allowed border-slate-200 text-slate-400 opacity-60'
-          : 'border-slate-200 text-slate-900 shadow-inner hover:border-pink-200'
-      }`}
+      className="flex w-full items-center justify-between gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-left text-[15px] transition hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:bg-slate-100"
       onClick={onClick}
       disabled={disabled}
     >
-      {value ? (
-        <span className="text-slate-900">{value}</span>
-      ) : (
-        <span className="text-slate-400">{placeholder}</span>
-      )}
-      <span className="text-slate-300">⌄</span>
+      <span className={value ? 'text-slate-900' : 'text-slate-500'}>{value || placeholder}</span>
+      <ChevronDownIcon className="h-4 w-4 flex-shrink-0 text-slate-500" aria-hidden="true" />
     </button>
   </label>
 )
@@ -129,8 +122,8 @@ export const CountSelector = ({
           onClick={() => onChange(count)}
           className={`rounded-full px-4 py-2 text-sm font-semibold ${
             value === count
-              ? 'bg-pink-500 text-white'
-              : 'border border-slate-200 text-slate-500'
+              ? 'border border-brand-600 bg-brand-600 text-white'
+              : 'border border-slate-300 text-slate-700 hover:border-slate-400'
           }`}
         >
           {count === 0 ? 'None' : count}
@@ -154,7 +147,7 @@ export const UploadDropzone = ({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-48 w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
+      className="flex h-48 w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-sm text-slate-500"
     >
       {value ? (
         <span className="font-semibold text-slate-900">{value}</span>
@@ -179,13 +172,13 @@ export const CounterTextarea = ({
   onChange: (next: string) => void
   maxLength: number
 }) => (
-  <label className="space-y-2">
+  <label className="block space-y-2">
     <span className="block text-sm font-medium text-slate-700">{label}</span>
     <textarea
       rows={4}
       value={value}
       onChange={(event) => onChange(event.target.value.slice(0, maxLength))}
-      className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500"
+      className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
       placeholder="Tell us about yourself"
     />
     <span className="block text-right text-xs text-slate-400">
