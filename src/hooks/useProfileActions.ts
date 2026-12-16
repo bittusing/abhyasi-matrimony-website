@@ -19,6 +19,8 @@ export type ProfileActionType =
   | 'unignore'
   | 'block'
   | 'unblock'
+  | 'super-interest'
+  | 'share-contact'
 
 export const useProfileActions = () => {
   const api = useApiClient()
@@ -45,6 +47,24 @@ export const useProfileActions = () => {
     (targetId: string) =>
       runAction('send-interest', targetId, () =>
         api.post<{ targetId: string }, ApiResponse>('interest/sendInterest', { targetId }),
+      ),
+    [api, runAction],
+  )
+
+  /** Uses one Super Interest of the plan. Also turns an interest that is still waiting into one. */
+  const sendSuperInterest = useCallback(
+    (targetId: string) =>
+      runAction('super-interest', targetId, () =>
+        api.post<{ targetId: string; super: true }, ApiResponse>('interest/sendInterest', { targetId, super: true }),
+      ),
+    [api, runAction],
+  )
+
+  /** Shares the member's own phone number and email with this member, or takes that back. */
+  const shareContact = useCallback(
+    (targetId: string, share: boolean) =>
+      runAction('share-contact', targetId, () =>
+        api.post<{ targetId: string; share: boolean }, ApiResponse>('dashboard/shareContact', { targetId, share }),
       ),
     [api, runAction],
   )
@@ -117,6 +137,8 @@ export const useProfileActions = () => {
 
   return {
     sendInterest,
+    sendSuperInterest,
+    shareContact,
     unsendInterest,
     acceptInterest,
     declineInterest,

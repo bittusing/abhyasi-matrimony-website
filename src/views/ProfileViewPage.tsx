@@ -5,8 +5,11 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   HeartIcon,
+  LockClosedIcon,
   NoSymbolIcon,
   PhoneIcon,
+  ShareIcon,
+  SparklesIcon,
   StarIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline'
@@ -20,6 +23,7 @@ import { ConfirmModal } from '../components/forms/ConfirmModal'
 import { DetailCard, SectionCard } from '../components/member/DetailCard'
 import { EmptyState } from '../components/member/MatchList'
 import { MemberBadges } from '../components/member/MemberBadges'
+import { SpendDialog, SuperInterestDialog } from '../components/member/SpendDialog'
 import { MemberPhoto } from '../components/member/MemberPhoto'
 import { useMember } from '../context/MemberContext'
 import { ApiError } from '../hooks/useApiClient'
@@ -80,7 +84,13 @@ const PhotoHeader = ({ profile }: { profile: ProfileViewData }) => {
         </>
       )}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 to-transparent px-5 pb-5 pt-24 text-white sm:px-6">
-        <MemberBadges verified={profile.verified} goldBadge={profile.goldBadge} className="mb-2" />
+        {profile.photosHidden && (
+          <p className="mb-3 flex max-w-sm items-start gap-2 text-sm text-white/90">
+            <LockClosedIcon className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+            The photos are private. They open when {profile.name} sends you an interest or accepts yours.
+          </p>
+        )}
+        <MemberBadges verified={profile.verified} goldBadge={profile.goldBadge} spotlight={profile.spotlight} className="mb-2" />
         <h1 className="font-display text-3xl font-semibold">
           {profile.name}
           {profile.age ? `, ${profile.age}` : ''}
@@ -121,6 +131,8 @@ const CommonGround = ({ matches }: { matches: Array<{ label: string; isMatched: 
 
 type BarButtonProps = {
   label: string
+  /** Used on phones, where five buttons share one row */
+  shortLabel?: string
   icon: ComponentType<SVGProps<SVGSVGElement>>
   onClick: () => void
   primary?: boolean
@@ -130,30 +142,62 @@ type BarButtonProps = {
 const barButtonClass =
   'flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-xs font-medium transition disabled:cursor-wait disabled:opacity-50 sm:flex-row sm:gap-2 sm:py-3 sm:text-sm'
 
-const BarButton = ({ label, icon: ButtonIcon, onClick, primary, disabled }: BarButtonProps) => (
+const BarButton = ({ label, shortLabel, icon: ButtonIcon, onClick, primary, disabled }: BarButtonProps) => (
   <button
     type="button"
     onClick={onClick}
     disabled={disabled}
+    aria-label={label}
     className={cn(
       barButtonClass,
       primary ? 'bg-brand-600 text-white hover:bg-brand-700' : 'text-slate-800 hover:bg-slate-100',
     )}
   >
     <ButtonIcon className={cn('h-5 w-5 flex-shrink-0', !primary && 'text-brand-700')} aria-hidden="true" />
-    <span className="truncate">{label}</span>
+    {shortLabel && <span className="max-w-full truncate sm:hidden">{shortLabel}</span>}
+    <span className={cn('max-w-full truncate', shortLabel && 'max-sm:hidden')}>{label}</span>
   </button>
 )
 
 /** One line on where things stand between the two members. */
-const statusText = ({ name, sentInterest, receivedInterest }: ProfileViewData) => {
+const statusText = ({ name, sentInterest, receivedInterest, superSent, superReceived }: ProfileViewData) => {
   if (sentInterest === 'accept' || receivedInterest === 'accept') return 'You are both interested. Start a conversation.'
-  if (receivedInterest === 'new') return `${name} has sent you an interest.`
+  if (receivedInterest === 'new') return `${name} has sent you ${superReceived ? 'a Super Interest' : 'an interest'}.`
   if (receivedInterest === 'reject') return 'You declined this interest.'
   if (sentInterest === 'reject') return `${name} has declined your interest.`
-  if (sentInterest === 'new') return 'You have sent an interest. Waiting for a reply.'
+  if (sentInterest === 'new') return `You have sent ${superSent ? 'a Super Interest' : 'an interest'}. Waiting for a reply.`
   return null
 }
+
+type OfferProps = {
+  icon: ComponentType<SVGProps<SVGSVGElement>>
+  title: string
+  text: string
+  label: string
+  disabled: boolean
+  onClick: () => void
+}
+
+/** Something extra the member can do here, with one button. */
+const Offer = ({ icon: OfferIcon, title, text, label, disabled, onClick }: OfferProps) => (
+  <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-white p-5 shadow-sm">
+    <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-accent-100 text-accent-700">
+      <OfferIcon className="h-5 w-5" aria-hidden="true" />
+    </span>
+    <div className="min-w-[180px] flex-1">
+      <p className="font-semibold text-slate-900">{title}</p>
+      <p className="text-sm text-slate-600">{text}</p>
+    </div>
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className="rounded-full border border-brand-600 px-5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-50 disabled:cursor-wait disabled:opacity-50 max-[400px]:w-full"
+    >
+      {label}
+    </button>
+  </div>
+)
 
 export const ProfileViewPage = () => {
   const { id } = useParams<{ id: string }>()
@@ -165,6 +209,8 @@ export const ProfileViewPage = () => {
   const { unlockProfile, isUnlocking } = useUnlockProfile()
   const [isUnlockOpen, setIsUnlockOpen] = useState(false)
   const [isBlockOpen, setIsBlockOpen] = useState(false)
+  const [isSuperOpen, setIsSuperOpen] = useState(false)
+  const [isShareOpen, setIsShareOpen] = useState(false)
   const { membership, isLoading: isMembershipLoading } = useMyMembership(isUnlockOpen)
   const contactRef = useRef<HTMLDivElement>(null)
   const openedFromLink = useRef(false)
@@ -196,6 +242,9 @@ export const ProfileViewPage = () => {
   const { sentInterest, receivedInterest } = profile
   const isMutual = sentInterest === 'accept' || receivedInterest === 'accept'
   const status = isOwnProfile ? 'This is how other members see your profile.' : statusText(profile)
+
+  const canSendSuper =
+    !isOwnProfile && !profile.isBlocked && !receivedInterest && !profile.superSent && (!sentInterest || sentInterest === 'new')
 
   const run = async (request: Promise<unknown>, message: string) => {
     try {
@@ -268,9 +317,27 @@ export const ProfileViewPage = () => {
         <p className="rounded-2xl bg-accent-50 px-5 py-3.5 text-[15px] font-medium text-accent-900">{status}</p>
       )}
 
+      {canSendSuper && (
+        <Offer
+          icon={SparklesIcon}
+          title="Super Interest"
+          text={`Be at the top of ${profile.name}'s interests, with a special badge.`}
+          label={sentInterest === 'new' ? 'Make it super' : 'Send'}
+          disabled={isBusy}
+          onClick={() => setIsSuperOpen(true)}
+        />
+      )}
+
       {profile.isUnlocked && contact && (
         <div ref={contactRef} className="scroll-mt-24">
-          <SectionCard title="Contact details" subtitle="Please call at a suitable time.">
+          <SectionCard
+            title="Contact details"
+            subtitle={
+              profile.contactSharedWithMe
+                ? `${contact.name || profile.name} has shared these with you. Please call at a suitable time.`
+                : 'Please call at a suitable time.'
+            }
+          >
             <dl className="grid gap-4 sm:grid-cols-2">
               {(
                 [
@@ -407,6 +474,27 @@ export const ProfileViewPage = () => {
 
       {!isOwnProfile && !profile.isBlocked && (
         <>
+          {profile.contactSharedByMe ? (
+            <Offer
+              icon={ShareIcon}
+              title="You have shared your contact"
+              text={`${profile.name} can see your phone number and email.`}
+              label="Stop sharing"
+              disabled={isBusy}
+              onClick={() =>
+                void run(actions.shareContact(profile.id, false), `${profile.name} can no longer see your contact details.`)
+              }
+            />
+          ) : (
+            <Offer
+              icon={ShareIcon}
+              title="Share your contact"
+              text={`Let ${profile.name} see your phone number and email.`}
+              label="Share my contact"
+              disabled={isBusy}
+              onClick={() => setIsShareOpen(true)}
+            />
+          )}
           <button
             type="button"
             onClick={() => setIsBlockOpen(true)}
@@ -432,6 +520,7 @@ export const ProfileViewPage = () => {
             ) : isMutual || sentInterest === 'reject' ? null : sentInterest === 'new' ? (
               <BarButton
                 label="Cancel interest"
+                shortLabel="Cancel"
                 icon={HeartSolidIcon}
                 disabled={isBusy}
                 onClick={() => void run(actions.unsendInterest(profile.id), 'Interest cancelled.')}
@@ -489,6 +578,28 @@ export const ProfileViewPage = () => {
         {...unlockPrompt}
         onCancel={() => !isUnlocking && setIsUnlockOpen(false)}
         onConfirm={() => void unlock()}
+      />
+      <SuperInterestDialog
+        open={isSuperOpen}
+        name={profile.name}
+        busy={actions.pendingAction?.type === 'super-interest'}
+        onCancel={() => setIsSuperOpen(false)}
+        onConfirm={() =>
+          void run(actions.sendSuperInterest(profile.id), `Super Interest sent to ${profile.name}.`).then(() => setIsSuperOpen(false))
+        }
+      />
+      <SpendDialog
+        open={isShareOpen}
+        feature="contactSharing"
+        title={`Share your contact with ${profile.name}?`}
+        description={() => `${profile.name} will see your name, phone number and email. You can stop sharing at any time.`}
+        confirmLabel="Share"
+        without={{ title: 'Contact sharing is part of a plan', description: 'With a plan you can share your phone number with the members you choose.' }}
+        busy={actions.pendingAction?.type === 'share-contact'}
+        onCancel={() => setIsShareOpen(false)}
+        onConfirm={() =>
+          void run(actions.shareContact(profile.id, true), `Your contact is shared with ${profile.name}.`).then(() => setIsShareOpen(false))
+        }
       />
       <ConfirmModal
         open={isBlockOpen}

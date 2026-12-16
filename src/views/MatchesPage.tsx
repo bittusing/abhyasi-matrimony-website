@@ -1,28 +1,22 @@
-import { useEffect, useState } from 'react'
-import { AdjustmentsHorizontalIcon, MagnifyingGlassIcon, ShieldCheckIcon } from '@heroicons/react/24/outline'
-import { Link, NavLink } from '@/lib/router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AdjustmentsHorizontalIcon, CheckIcon, MagnifyingGlassIcon, ShieldCheckIcon } from '@heroicons/react/24/outline'
+import { Link, NavLink, useSearchParams } from '@/lib/router'
 import { cn } from '@/lib/cn'
 import { Button } from '../components/common/Button'
 import { KYCModal } from '../components/forms/KYCModal'
 import { BannerSlider } from '../components/member/BannerSlider'
 import { EmptyState, MatchList } from '../components/member/MatchList'
+import { RefineMatches } from '../components/member/RefineMatches'
 import { useMember } from '../context/MemberContext'
+import { countFilters, useMatchFilters, withFilter } from '../hooks/useMatchFilters'
 import { useProfiles } from '../hooks/useProfiles'
+import type { MatchListName } from '../types/filters'
 
 const tabs = [
   { label: 'All matches', to: '/matches' },
   { label: 'Daily picks', to: '/matches/daily' },
   { label: 'Just joined', to: '/matches/new' },
-]
-
-/** Applied by the server, so that they cover every match and not only the loaded ones. */
-const quickFilters = [
-  { label: 'Active today', key: 'active' },
-  { label: 'Verified', key: 'verified' },
-  { label: 'New members', key: 'new' },
-  { label: 'Paid members', key: 'paid' },
-  { label: 'Self-managed', key: 'self' },
-  { label: 'Shortlisted', key: 'shortlisted' },
+  { label: 'Top profiles', to: '/matches/top' },
 ]
 
 /** Only members in India can verify with Aadhaar. */
@@ -51,11 +45,28 @@ const VerifyCard = () => {
   )
 }
 
-const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean }) => {
+const MatchesView = ({ list: name, banner }: { list: MatchListName; banner?: boolean }) => {
   const [query, setQuery] = useState('')
   const [searched, setSearched] = useState('')
-  const [activeFilters, setActiveFilters] = useState<string[]>([])
-  const { loadMore, refetch, ...list } = useProfiles(endpoint, { query: searched, filters: activeFilters })
+  const { filters, setFilters } = useMatchFilters()
+  const [params, setParams] = useSearchParams()
+  // The search page opens the filters with ?refine=1
+  const refineAsked = params.get('refine') === '1'
+  const [refining, setRefining] = useState(refineAsked)
+  const matches = useMemo(() => ({ list: name, q: searched, filters }), [name, searched, filters])
+  const { loadMore, refetch, chips, total, ...list } = useProfiles('', { matches })
+
+  useEffect(() => {
+    if (refineAsked) setParams({}, { replace: true })
+  }, [refineAsked, setParams])
+
+  // On small phones the last tab starts outside the screen.
+  const tabsRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const bar = tabsRef.current
+    const tab = bar?.querySelector<HTMLElement>(`a[href="${window.location.pathname}"]`)
+    if (bar && tab) bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2
+  }, [])
 
   // Search once the member pauses typing.
   useEffect(() => {
@@ -63,11 +74,11 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
     return () => window.clearTimeout(timer)
   }, [query])
 
-  const isFiltering = searched !== '' || activeFilters.length > 0
-  const toggle = (key: string) =>
-    setActiveFilters((current) =>
-      current.includes(key) ? current.filter((each) => each !== key) : [...current, key],
-    )
+  const filterCount = countFilters(filters)
+  const isFiltering = searched !== '' || filterCount > 0
+  const smart = Array.isArray(filters.smart) ? filters.smart : []
+  const toggle = (value: string) =>
+    setFilters(withFilter(filters, 'smart', smart.includes(value) ? smart.filter((each) => each !== value) : [...smart, value]))
 
   return (
     <>
@@ -87,7 +98,7 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
         />
       </label>
 
-      <nav aria-label="Match lists" className="mt-4 flex gap-6 border-b border-slate-200 px-1">
+      <nav ref={tabsRef} aria-label="Match lists" className="scrollbar-hide relative -mx-3 mt-4 flex gap-6 overflow-x-auto border-b border-slate-200 px-4 sm:mx-0 sm:px-1">
         {tabs.map((tab) => (
           <NavLink
             key={tab.to}
@@ -95,7 +106,7 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
             end
             className={({ isActive }) =>
               cn(
-                '-mb-px whitespace-nowrap border-b-2 pb-2.5 text-[15px]',
+                'whitespace-nowrap border-b-2 pb-2.5 text-[15px]',
                 isActive
                   ? 'border-brand-600 font-semibold text-brand-700'
                   : 'border-transparent text-slate-600 hover:text-slate-900',
@@ -107,34 +118,62 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
         ))}
       </nav>
 
-      <div className="scrollbar-hide -mx-3 my-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        <Link
-          to="/search"
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-900 transition hover:border-slate-400"
+      <div className={cn('scrollbar-hide -mx-3 my-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0', list.upgradeMessage && 'hidden')}>
+        <button
+          type="button"
+          onClick={() => setRefining(true)}
+          className={cn(
+            'flex flex-shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-sm font-semibold transition',
+            filterCount > 0
+              ? 'border-brand-600 bg-brand-600 text-white hover:bg-brand-700'
+              : 'border-slate-300 bg-white text-slate-900 hover:border-slate-400',
+          )}
         >
           <AdjustmentsHorizontalIcon className="h-4 w-4" aria-hidden="true" />
           Filters
-        </Link>
-        {quickFilters.map(({ label, key }) => {
-          const active = activeFilters.includes(key)
+          {filterCount > 0 && <span>({filterCount})</span>}
+        </button>
+        {chips.length === 0 &&
+          list.loading &&
+          [28, 24, 28, 20].map((width, index) => (
+            <span
+              key={index}
+              style={{ width: `${width * 4}px` }}
+              className="h-[38px] flex-shrink-0 animate-pulse rounded-full bg-white motion-reduce:animate-none"
+            />
+          ))}
+        {chips.map(({ value, label }) => {
+          const active = smart.includes(value)
           return (
             <button
-              key={key}
+              key={value}
               type="button"
               aria-pressed={active}
-              onClick={() => toggle(key)}
+              onClick={() => toggle(value)}
               className={cn(
-                'flex-shrink-0 rounded-full border px-4 py-2 text-sm transition',
+                'flex flex-shrink-0 items-center gap-1 rounded-full border px-4 py-2 text-sm transition',
                 active
                   ? 'border-brand-600 bg-brand-50 font-semibold text-brand-700'
                   : 'border-slate-200 bg-white text-slate-700 hover:border-slate-400',
               )}
             >
+              {active && <CheckIcon className="h-4 w-4" aria-hidden="true" />}
               {label}
             </button>
           )
         })}
       </div>
+
+      {isFiltering && !list.loading && !list.error && !list.upgradeMessage && total > 0 && (
+        <p className="-mt-1 mb-3 flex items-center justify-between gap-3 px-1 text-sm text-slate-600">
+          {total} {total === 1 ? 'match' : 'matches'} found
+          {filterCount > 0 && (
+            <button type="button" onClick={() => setFilters({})} className="py-1 font-semibold text-brand-700 hover:text-brand-600">
+              Clear filters
+            </button>
+          )}
+        </p>
+      )}
 
       <VerifyCard />
       {banner && !isFiltering && <BannerSlider />}
@@ -153,7 +192,7 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
                   variant="secondary"
                   onClick={() => {
                     setQuery('')
-                    setActiveFilters([])
+                    setFilters({})
                   }}
                 >
                   Clear filters
@@ -176,10 +215,25 @@ const MatchesView = ({ endpoint, banner }: { endpoint: string; banner?: boolean 
           )
         }
       />
+
+      {refining && (
+        <RefineMatches
+          list={name}
+          query={searched}
+          filters={filters}
+          onClose={() => setRefining(false)}
+          onApply={(next) => {
+            setFilters(next)
+            setRefining(false)
+            window.scrollTo({ top: 0 })
+          }}
+        />
+      )}
     </>
   )
 }
 
-export const AllMatchesPage = () => <MatchesView endpoint="dashboard/getAllProfiles" banner />
-export const DailyPicksPage = () => <MatchesView endpoint="interest/getDailyRecommendations" />
-export const JustJoinedPage = () => <MatchesView endpoint="dashboard/getjustJoined" />
+export const AllMatchesPage = () => <MatchesView list="all" banner />
+export const DailyPicksPage = () => <MatchesView list="daily" />
+export const JustJoinedPage = () => <MatchesView list="new" />
+export const TopProfilesPage = () => <MatchesView list="top" />

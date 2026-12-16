@@ -1,3 +1,4 @@
+import type { FilterChip } from './filters'
 // API Response types
 export type ApiProfileResponse = {
   code: string
@@ -10,6 +11,8 @@ export type ApiProfileResponse = {
   /** All profiles in the list, not only those on this page */
   total?: number
   hasMore?: boolean
+  /** Quick filters, sent with the first page of matches */
+  chips?: FilterChip[]
 }
 
 export type ApiProfile = {
@@ -35,6 +38,11 @@ export type ApiProfile = {
   isShortlisted?: boolean
   isIgnored?: boolean
   sentInterest?: 'new' | 'accept' | 'reject' | null
+  isSuperSent?: boolean
+  isSuperReceived?: boolean
+  isSpotlight?: boolean
+  /** The member has photos, but not for everybody */
+  photosHidden?: boolean
   isPaid?: boolean
   displayName?: string | null
   lastActiveAt?: string
@@ -64,22 +72,3 @@ export type LookupResponse = {
   message: string
   lookupData: LookupDictionary[]
 }
-
-export type RangeFilterPayload = {
-  min?: number
-  max?: number
-}
-
-export type ProfileSearchPayload = {
-  profileId?: string
-  country?: string[]
-  state?: string[]
-  city?: string[]
-  religion?: string[]
-  motherTongue?: string[]
-  maritalStatus?: string[]
-  income?: RangeFilterPayload
-  height?: RangeFilterPayload
-  age?: RangeFilterPayload
-}
-

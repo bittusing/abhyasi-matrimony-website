@@ -8,6 +8,7 @@ const lists = [
   'acceptedByMe',
   'interestSent',
   'unlockedProfiles',
+  'contactSharedWithMe',
   'iDeclined',
   'theyDeclined',
   'shortlisted',
@@ -38,7 +39,7 @@ export const useNotificationCounts = () => {
       const unseen = { ...zeros, ...response.unseen }
       setTotals({ ...zeros, ...response.totals })
       // The bell counts only what other members did.
-      setCounts({ ...unseen, total: unseen.interestReceived + unseen.accepted })
+      setCounts({ ...unseen, total: unseen.interestReceived + unseen.accepted + unseen.contactSharedWithMe })
     } catch {
       // Keep the last known numbers; they are only a hint
     }

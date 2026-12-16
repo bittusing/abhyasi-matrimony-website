@@ -3,6 +3,8 @@ import { useApiClient } from './useApiClient'
 import { useLookup } from './useLookup'
 import { useCountryLookup } from './useCountryLookup'
 
+export type PhotoPrivacy = 'all' | 'interest'
+
 type MyProfileApiData = {
   miscellaneous: {
     country: string
@@ -10,6 +12,7 @@ type MyProfileApiData = {
     city: string
     residentialStatus?: string
     heartsId: number
+    photoPrivacy?: PhotoPrivacy
     profilePic: Array<{
       s3Link: string
       id: string

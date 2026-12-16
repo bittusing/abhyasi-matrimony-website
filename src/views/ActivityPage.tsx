@@ -1,6 +1,7 @@
 import { ChevronRightIcon } from '@heroicons/react/24/outline'
 import { Link } from '@/lib/router'
 import { MemberPhoto } from '../components/member/MemberPhoto'
+import { SpotlightCard } from '../components/member/SpotlightCard'
 import { UpgradeCard } from '../components/member/UpgradeCard'
 import { useNotificationCountContext } from '../context/NotificationCountContext'
 import type { ActivityList } from '../hooks/useNotificationCounts'
@@ -12,12 +13,14 @@ const tiles: Array<{ label: string; to: string; lists: ActivityList[] }> = [
   { label: 'Received', to: '/activity/received', lists: ['interestReceived'] },
   { label: 'Sent', to: '/activity/sent', lists: ['interestSent'] },
   { label: 'Shortlisted', to: '/activity/shortlisted', lists: ['shortlisted'] },
-  { label: 'Contacts', to: '/activity/contacts', lists: ['unlockedProfiles'] },
+  { label: 'Contacts', to: '/activity/contacts', lists: ['unlockedProfiles', 'contactSharedWithMe'] },
   { label: 'Declined', to: '/activity/declined', lists: ['iDeclined'] },
   { label: 'Not interested', to: '/activity/declined-me', lists: ['theyDeclined'] },
   { label: 'Ignored', to: '/activity/ignored', lists: ['ignored'] },
   { label: 'Blocked', to: '/activity/blocked', lists: ['blocked'] },
 ]
+
+const news: ActivityList[] = ['interestReceived', 'accepted', 'contactSharedWithMe']
 
 type SectionProps = {
   title: string
@@ -128,9 +131,8 @@ export const ActivityPage = () => {
       >
         {tiles.map((tile) => {
           const total = tile.lists.reduce((sum, list) => sum + totals[list], 0)
-          const unseen = tile.lists.includes('interestReceived') || tile.lists.includes('accepted')
-            ? tile.lists.reduce((sum, list) => sum + counts[list], 0)
-            : 0
+          // Only what other members did is news
+          const unseen = tile.lists.filter((list) => news.includes(list)).reduce((sum, list) => sum + counts[list], 0)
           return (
             <Link
               key={tile.to}
@@ -157,6 +159,7 @@ export const ActivityPage = () => {
         large
         emptyText="No interests are waiting for your reply."
       />
+      <SpotlightCard />
       <ActivitySection
         title="Accepted your interest"
         subtitle="You are both interested. Start a conversation"

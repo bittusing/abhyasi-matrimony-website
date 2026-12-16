@@ -11,6 +11,15 @@ export type ProfileViewData = {
   avatar?: string | null
   verified?: boolean
   goldBadge?: boolean
+  spotlight?: boolean
+  /** The member shows photos only to people they are interested in */
+  photosHidden?: boolean
+  superSent?: boolean
+  superReceived?: boolean
+  /** This member shared their phone number with the viewer */
+  contactSharedWithMe?: boolean
+  /** The viewer shared their own phone number with this member */
+  contactSharedByMe?: boolean
   gender?: string
 
   // Basic Details

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError, useApiClient } from './useApiClient'
-import type { ApiProfile, ApiProfileResponse, ProfileSearchPayload } from '../types/api'
+import type { ApiProfile, ApiProfileResponse } from '../types/api'
+import type { FilterChip, MatchFilters, MatchListName } from '../types/filters'
 import type { MatchProfile } from '../types/match'
 import { transformApiProfiles } from '../utils/profileTransform'
 
@@ -12,20 +13,13 @@ const profilesIn = (response: ApiProfileResponse): ApiProfile[] => {
 }
 
 type ProfilesOptions = {
-  /** Words to look for in the profiles */
-  query?: string
-  /** Quick filters of the match lists, e.g. `active` or `verified` */
-  filters?: string[]
   pageSize?: number
-  /** Sent as the body of a POST request (the search page) */
-  search?: ProfileSearchPayload
+  /** Loads one of the match lists instead of `endpoint`. Keep the same object until something in it changes. */
+  matches?: { list: MatchListName; q: string; filters: MatchFilters }
 }
 
-/** Loads one list of members page by page, e.g. `dashboard/getAllProfiles`. */
-export const useProfiles = (
-  endpoint: string,
-  { query = '', filters = [], pageSize = 12, search }: ProfilesOptions = {},
-) => {
+/** Loads one list of members page by page, e.g. `dashboard/getProfileVisitors` or a list of matches. */
+export const useProfiles = (endpoint: string, { pageSize = 12, matches }: ProfilesOptions = {}) => {
   const { get, post } = useApiClient()
   const [profiles, setProfiles] = useState<MatchProfile[]>([])
   const [total, setTotal] = useState(0)
@@ -35,23 +29,22 @@ export const useProfiles = (
   /** Set when the member's plan does not include this list */
   const [upgradeMessage, setUpgradeMessage] = useState<string | null>(null)
 
-  const filter = filters.join(',')
+  /** Quick filters above the matches */
+  const [chips, setChips] = useState<FilterChip[]>([])
+
   // A new list makes answers for the previous one worthless.
   const currentList = useRef(0)
   const loadingMore = useRef(false)
 
   const loadPage = useCallback(
     async (page: number) => {
-      const params = new URLSearchParams({ page: String(page), limit: String(pageSize) })
-      if (query) params.set('q', query)
-      if (filter) params.set('filter', filter)
-      const path = `${endpoint}?${params}`
-      const response = search
-        ? await post<ProfileSearchPayload, ApiProfileResponse>(path, search)
-        : await get<ApiProfileResponse>(path)
+      const response = matches
+        ? await post<unknown, ApiProfileResponse>('dashboard/matches', { ...matches, page, limit: pageSize })
+        : await get<ApiProfileResponse>(`${endpoint}?page=${page}&limit=${pageSize}`)
+      if (response.chips) setChips(response.chips)
       return { profiles: transformApiProfiles(profilesIn(response)), total: response.total, hasMore: response.hasMore }
     },
-    [endpoint, filter, get, pageSize, post, query, search],
+    [endpoint, get, matches, pageSize, post],
   )
 
   const refetch = useCallback(async () => {
@@ -113,5 +106,5 @@ export const useProfiles = (
     }
   }, [refetch])
 
-  return { profiles, total, hasMore, loading, error, upgradeMessage, refetch, loadMore }
+  return { profiles, total, chips, hasMore, loading, error, upgradeMessage, refetch, loadMore }
 }

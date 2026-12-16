@@ -17,6 +17,7 @@ export type Member = {
   planName?: string
   kycStatus?: 'pending' | 'verified' | 'failed'
   screenName?: string
+  spotlightUntil?: string | null
   profilePic?: Array<{ id: string; primary?: boolean }>
   photo: string | null
 }

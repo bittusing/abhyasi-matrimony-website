@@ -1,10 +1,14 @@
 import type { ComponentType, SVGProps } from 'react'
 import {
+  BoltIcon,
   ChatBubbleLeftRightIcon,
+  CheckIcon,
   EyeIcon,
   PhoneIcon,
+  ShareIcon,
   SparklesIcon,
   TrophyIcon,
+  UserGroupIcon,
 } from '@heroicons/react/24/outline'
 import type { MyMembership } from '../../types/membership'
 
@@ -17,6 +21,10 @@ const benefitIcons: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = {
   chat: ChatBubbleLeftRightIcon,
   profileVisitors: EyeIcon,
   goldBadge: TrophyIcon,
+  superInterests: SparklesIcon,
+  spotlights: BoltIcon,
+  contactSharing: ShareIcon,
+  topProfiles: UserGroupIcon,
 }
 
 const formatDate = (isoDate: string) =>
@@ -66,7 +74,7 @@ export const MyPlanCard = ({ membership }: { membership: MyMembership }) => (
 
     <ul className="grid gap-px bg-slate-200 sm:grid-cols-2">
       {membership.benefits.map((benefit) => {
-        const Icon = benefitIcons[benefit.key] ?? SparklesIcon
+        const Icon = benefitIcons[benefit.key] ?? CheckIcon
         return (
           <li key={benefit.key} className="flex items-center gap-4 bg-white p-5">
             <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">

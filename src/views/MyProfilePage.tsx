@@ -7,11 +7,13 @@ import { Spinner } from '../components/common/Spinner'
 import { ConfirmModal } from '../components/forms/ConfirmModal'
 import { readValue, SectionCard, type DetailRow } from '../components/member/DetailCard'
 import { EmptyState } from '../components/member/MatchList'
+import { SpotlightCard } from '../components/member/SpotlightCard'
 import { MemberPhoto } from '../components/member/MemberPhoto'
 import { useMember } from '../context/MemberContext'
 import { useCountryLookup } from '../hooks/useCountryLookup'
 import { useLookup } from '../hooks/useLookup'
-import { useMyProfileData, type MyProfileData } from '../hooks/useMyProfileData'
+import { useApiClient } from '../hooks/useApiClient'
+import { useMyProfileData, type MyProfileData, type PhotoPrivacy } from '../hooks/useMyProfileData'
 import { formatProfileCode } from '../utils/profileTransform'
 import { showToast } from '../utils/toast'
 
@@ -204,6 +206,62 @@ const EditableSection = ({ title, subtitle, editPath = '', rows }: Section) => {
   )
 }
 
+const privacyOptions: Array<{ value: PhotoPrivacy; label: string; text: string }> = [
+  { value: 'all', label: 'All members', text: 'Profiles with open photos get more interests.' },
+  {
+    value: 'interest',
+    label: 'Only members I am interested in',
+    text: 'Members you send an interest to, whose interest you accept, or with whom you share your contact.',
+  },
+]
+
+const PhotoPrivacyChoice = ({ saved, onSaved }: { saved: PhotoPrivacy; onSaved: () => Promise<unknown> }) => {
+  const { post } = useApiClient()
+  const [choice, setChoice] = useState(saved)
+  const [saving, setSaving] = useState(false)
+
+  const save = async (photoPrivacy: PhotoPrivacy) => {
+    setChoice(photoPrivacy)
+    setSaving(true)
+    try {
+      await post('profile/photoPrivacy', { photoPrivacy })
+      await onSaved()
+      showToast('Photo privacy saved.', 'success')
+    } catch (err) {
+      setChoice(saved)
+      showToast(err instanceof Error ? err.message : 'Could not save. Please try again.', 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <fieldset disabled={saving} className="mt-5 border-t border-slate-100 pt-4">
+      <legend className="float-left mb-2 w-full font-semibold text-slate-900">Who can see your photos?</legend>
+      <div className="clear-both grid gap-2 sm:grid-cols-2">
+        {privacyOptions.map(({ value, label, text }) => (
+          <label
+            key={value}
+            className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 p-3.5 transition hover:border-slate-400 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50"
+          >
+            <input
+              type="radio"
+              name="photo-privacy"
+              checked={choice === value}
+              onChange={() => void save(value)}
+              className="mt-1 h-4 w-4 flex-shrink-0 accent-brand-600"
+            />
+            <span>
+              <span className="block text-[15px] font-medium text-slate-900">{label}</span>
+              <span className="block text-sm text-slate-600">{text}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 const RADIUS = 26
 const LENGTH = 2 * Math.PI * RADIUS
 
@@ -256,6 +314,17 @@ export const MyProfilePage = () => {
   const [incomeLabel, setIncomeLabel] = useState('')
   const [uploading, setUploading] = useState(false)
   const [photoToDelete, setPhotoToDelete] = useState<string | null>(null)
+
+  // "Photo privacy" in the account menu leads to the photos
+  const loaded = profile !== null
+  useEffect(() => {
+    const showPhotos = () => {
+      if (loaded && window.location.hash === '#photos') document.getElementById('photos')?.scrollIntoView({ block: 'start' })
+    }
+    showPhotos()
+    window.addEventListener('hashchange', showPhotos)
+    return () => window.removeEventListener('hashchange', showPhotos)
+  }, [loaded])
 
   const income = profile?.basic.income
   useEffect(() => {
@@ -397,6 +466,9 @@ export const MyProfilePage = () => {
 
       <CompletenessCard percent={percent} next={next} />
 
+      <SpotlightCard />
+
+      <div id="photos" className="scroll-mt-20">
       <SectionCard title="Photos" subtitle="Clear photos of your face bring more replies.">
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {photos.map((photo) => (
@@ -434,7 +506,12 @@ export const MyProfilePage = () => {
             />
           </label>
         </div>
+        <PhotoPrivacyChoice
+          saved={profile.miscellaneous.photoPrivacy ?? 'all'}
+          onSaved={() => Promise.all([refetch(), refreshMember()])}
+        />
       </SectionCard>
+      </div>
 
       {sections.map((section) => (
         <EditableSection key={section.title} {...section} />

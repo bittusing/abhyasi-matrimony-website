@@ -32,6 +32,12 @@ export type ProfileDetailData = {
     isIgnored?: boolean
     displayName?: string | null
     lastActiveAt?: string
+    isSpotlight?: boolean
+    photosHidden?: boolean
+    isSuperSent?: boolean
+    isSuperReceived?: boolean
+    contactSharedWithMe?: boolean
+    contactSharedByMe?: boolean
     sentInterest?: InterestStatus | null
     receivedInterest?: InterestStatus | null
   }

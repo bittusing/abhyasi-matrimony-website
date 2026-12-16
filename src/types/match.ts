@@ -17,6 +17,8 @@ export type MatchProfile = {
   gender?: string
   photo: string | null
   photoCount: number
+  /** The member shows photos only to people they are interested in */
+  photosHidden: boolean
   /** Identity verified by KYC */
   verified: boolean
   goldBadge: boolean
@@ -26,6 +28,11 @@ export type MatchProfile = {
   ignored: boolean
   /** Set when the signed-in member has sent this member an interest */
   sentInterest?: 'new' | 'accept' | 'reject' | null
+  /** That interest is a Super Interest */
+  superSent: boolean
+  /** This member sent a Super Interest that waits for an answer */
+  superReceived: boolean
+  spotlight: boolean
   lastActiveAt?: string
   joinedAt?: string
 }

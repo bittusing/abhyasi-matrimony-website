@@ -6,6 +6,7 @@ export type NotificationType =
   | 'acceptedMe'
   | 'interestSent'
   | 'unlockedProfiles'
+  | 'contactSharedWithMe'
   | 'iDeclined'
   | 'theyDeclined'
   | 'shortlistedProfile'

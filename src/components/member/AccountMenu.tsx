@@ -8,9 +8,10 @@ const groups = [
     title: 'My profile',
     links: [
       { label: 'Edit profile', to: '/my-profile' },
+      { label: 'Photo privacy', to: '/my-profile#photos' },
       { label: 'Partner preference', to: '/partner-preference' },
       { label: 'Profile visitors', to: '/activity/visitors' },
-      { label: 'Contacts viewed', to: '/activity/contacts' },
+      { label: 'Contacts', to: '/activity/contacts' },
       { label: 'Membership plans', to: '/membership' },
     ],
   },

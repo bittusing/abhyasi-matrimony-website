@@ -4,6 +4,7 @@ import type { MatchProfile } from '../../types/match'
 import { showToast } from '../../utils/toast'
 import { Button } from '../common/Button'
 import { MatchCard, type CardAction } from './MatchCard'
+import { SuperInterestDialog } from './SpendDialog'
 import { UpgradeCard } from './UpgradeCard'
 
 type MatchListProps = {
@@ -21,7 +22,7 @@ type MatchListProps = {
 }
 
 /** What the member did here since the list was loaded. */
-type CardState = { hidden?: boolean; interestSent?: boolean; accepted?: boolean; shortlisted?: boolean }
+type CardState = { hidden?: boolean; interestSent?: boolean; superSent?: boolean; accepted?: boolean; shortlisted?: boolean }
 
 const CardSkeleton = () => (
   <div className="flex h-[248px] animate-pulse overflow-hidden rounded-2xl bg-white shadow-sm motion-reduce:animate-none">
@@ -48,6 +49,7 @@ export const MatchList = ({ profiles, loading, error, upgradeMessage, actions, e
   const api = useProfileActions()
   const [states, setStates] = useState<Record<string, CardState>>({})
   const [pending, setPending] = useState<{ id: string; action: CardAction } | null>(null)
+  const [superTo, setSuperTo] = useState<MatchProfile | null>(null)
   const endRef = useRef<HTMLDivElement>(null)
 
   const remaining = useMemo(() => profiles.filter(({ id }) => !states[id]?.hidden), [profiles, states])
@@ -89,17 +91,32 @@ export const MatchList = ({ profiles, loading, error, upgradeMessage, actions, e
     const state = states[id] ?? {}
     const shortlisted = state.shortlisted ?? profile.shortlisted
 
+    if (action === 'super' && superTo === null) {
+      setSuperTo(profile)
+      return
+    }
+
     const operations: Record<
       Exclude<CardAction, 'chat' | 'contact'>,
       { request: () => Promise<unknown>; result: CardState; message: string }
     > = {
       interest: (state.interestSent ?? profile.sentInterest === 'new')
-        ? { request: () => api.unsendInterest(id), result: { interestSent: false }, message: 'Interest cancelled.' }
+        ? { request: () => api.unsendInterest(id), result: { interestSent: false, superSent: false }, message: 'Interest cancelled.' }
         : {
             request: () => api.sendInterest(id),
             result: { interestSent: true },
             message: `Interest sent to ${profile.name}.`,
           },
+      super: {
+        request: () => api.sendSuperInterest(id),
+        result: { interestSent: true, superSent: true },
+        message: `Super Interest sent to ${profile.name}.`,
+      },
+      'stop-sharing': {
+        request: () => api.shareContact(id, false),
+        result: { hidden: true },
+        message: `${profile.name} can no longer see your contact details.`,
+      },
       'cancel-interest': {
         request: () => api.unsendInterest(id),
         result: { hidden: true },
@@ -143,6 +160,7 @@ export const MatchList = ({ profiles, loading, error, upgradeMessage, actions, e
       showToast(err instanceof Error ? err.message : 'That did not work. Please try again.', 'error')
     } finally {
       setPending(null)
+      setSuperTo(null)
     }
   }
 
@@ -150,13 +168,16 @@ export const MatchList = ({ profiles, loading, error, upgradeMessage, actions, e
     <div className="space-y-4">
       {remaining.map((profile) => {
         const state = states[profile.id] ?? {}
+        const superSent = state.superSent ?? profile.superSent
+        const interestSent = state.interestSent ?? profile.sentInterest === 'new'
         const connected = state.accepted || (profile.sentInterest === 'accept' && actions.includes('interest'))
         return (
           <MatchCard
             key={profile.id}
-            profile={{ ...profile, shortlisted: state.shortlisted ?? profile.shortlisted }}
+            profile={{ ...profile, superSent, shortlisted: state.shortlisted ?? profile.shortlisted }}
             actions={connected ? ['chat', 'contact'] : actions}
-            interestSent={state.interestSent ?? profile.sentInterest === 'new'}
+            interestSent={interestSent}
+            offerSuper={!connected && !superSent && (state.interestSent ?? (interestSent && actions.includes('cancel-interest')))}
             note={state.accepted ? 'You accepted this interest' : undefined}
             pending={pending?.id === profile.id ? pending.action : null}
             onAction={(action) => void perform(profile, action)}
@@ -167,6 +188,15 @@ export const MatchList = ({ profiles, loading, error, upgradeMessage, actions, e
         <div ref={endRef} role="status" aria-label="Loading more profiles">
           <CardSkeleton />
         </div>
+      )}
+      {superTo && (
+        <SuperInterestDialog
+          open
+          name={superTo.name}
+          busy={pending?.action === 'super'}
+          onCancel={() => setSuperTo(null)}
+          onConfirm={() => void perform(superTo, 'super')}
+        />
       )}
     </div>
   )

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from '@/lib/router'
-import { cn } from '@/lib/cn'
 import type { CardAction } from '../components/member/MatchCard'
 import { EmptyState, MatchList } from '../components/member/MatchList'
 import { PageHeader } from '../components/member/PageHeader'
+import { Tabs } from '../components/member/Tabs'
 import { useProfiles } from '../hooks/useProfiles'
 import { useUpdateNotificationCount, type NotificationType } from '../hooks/useUpdateNotificationCount'
 
@@ -84,25 +84,7 @@ export const AcceptedPage = () => {
         backTo="/activity"
         backLabel="Back to activity"
       />
-      <div role="tablist" className="mb-4 flex gap-6 border-b border-slate-200 px-1">
-        {acceptedTabs.map((each) => (
-          <button
-            key={each.label}
-            type="button"
-            role="tab"
-            aria-selected={each === tab}
-            onClick={() => setTab(each)}
-            className={cn(
-              '-mb-px border-b-2 pb-2.5 text-[15px]',
-              each === tab
-                ? 'border-brand-600 font-semibold text-brand-700'
-                : 'border-transparent text-slate-600 hover:text-slate-900',
-            )}
-          >
-            {each.label}
-          </button>
-        ))}
-      </div>
+      <Tabs tabs={acceptedTabs} current={tab} onChange={setTab} />
       <ActivityProfiles
         key={tab.endpoint}
         endpoint={tab.endpoint}
@@ -163,17 +145,45 @@ export const ShortlistedPage = () => (
   />
 )
 
-export const ContactsPage = () => (
-  <ActivityListPage
-    title="Contacts viewed"
-    subtitle="You can open these phone numbers again for free."
-    endpoint="dashboard/getMyUnlockedProfiles"
-    actions={['contact', 'chat']}
-    emptyTitle="No contacts viewed yet"
-    emptyText="When you view a member's phone number with your plan, it is kept here."
-    notificationType="unlockedProfiles"
-  />
-)
+type ContactTab = Omit<ActivityListProps, 'title' | 'subtitle'> & { label: string }
+
+const contactTabs: ContactTab[] = [
+  {
+    label: 'Viewed by you',
+    endpoint: 'dashboard/getMyUnlockedProfiles',
+    actions: ['contact', 'chat'],
+    emptyTitle: 'No contacts viewed yet',
+    emptyText: "When you view a member's phone number with your plan, it is kept here.",
+    notificationType: 'unlockedProfiles',
+  },
+  {
+    label: 'Shared with you',
+    endpoint: 'dashboard/contactsSharedWithMe',
+    actions: ['contact', 'chat'],
+    emptyTitle: 'Nobody has shared a contact yet',
+    emptyText: 'When a member shares their phone number with you, you find it here. It does not use your contact views.',
+    notificationType: 'contactSharedWithMe',
+  },
+  {
+    label: 'Shared by you',
+    endpoint: 'dashboard/contactsSharedByMe',
+    actions: ['chat', 'stop-sharing'],
+    emptyTitle: 'You have not shared your contact',
+    emptyText: 'Open a profile and choose "Share my contact" to let that member see your phone number.',
+  },
+]
+
+export const ContactsPage = () => {
+  const [tab, setTab] = useState(contactTabs[0])
+  const { label, ...list } = tab
+  return (
+    <>
+      <PageHeader title="Contacts" subtitle="Phone numbers you can open any time." backTo="/activity" backLabel="Back to activity" />
+      <Tabs tabs={contactTabs} current={tab} onChange={setTab} />
+      <ActivityProfiles key={label} {...list} />
+    </>
+  )
+}
 
 export const DeclinedPage = () => (
   <ActivityListPage
