@@ -183,7 +183,7 @@ const ContactSection = ({ profile, isOwn, busy, onViewContact, onShare, onStopSh
             type="button"
             disabled={busy}
             onClick={profile.contactSharedByMe ? onStopSharing : onShare}
-            className="text-sm font-semibold text-brand-700 hover:text-brand-600 disabled:opacity-50"
+            className="py-1.5 text-sm font-semibold text-brand-700 hover:text-brand-600 disabled:opacity-50"
           >
             {profile.contactSharedByMe ? 'Stop sharing' : 'Share my contact'}
           </button>
