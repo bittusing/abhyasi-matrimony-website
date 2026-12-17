@@ -75,7 +75,7 @@ export const SocialDetailsPage = () => {
             personaldetails: '/register/personaldetails',
             careerdetails: '/register/careerdetails',
             socialdetails: '/register/socialdetails',
-            kycverification: '/register/kycverification',
+            kycverification: '/register/srcmdetails',
             srcmdetails: '/register/srcmdetails',
             familydetails: '/register/familydetails',
             partnerpreferences: '/register/partnerpreferences',
@@ -127,7 +127,8 @@ export const SocialDetailsPage = () => {
 
       if (response.status === 'success' || response.code === 'CH200') {
         showToast('Social details updated successfully', 'success')
-        await updateLastActiveScreen('kycverification')
+        // Aadhaar/PAN verification is switched off for now, so the next step is SRCM (was 'kycverification').
+        await updateLastActiveScreen('srcmdetails')
         const userResponse = await api.get<GetUserResponse>('auth/getUser')
         if (userResponse.status === 'success' && userResponse.data?.screenName) {
           const screenName = userResponse.data.screenName.toLowerCase()
@@ -135,17 +136,17 @@ export const SocialDetailsPage = () => {
             personaldetails: '/register/personaldetails',
             careerdetails: '/register/careerdetails',
             socialdetails: '/register/socialdetails',
-            kycverification: '/register/kycverification',
+            kycverification: '/register/srcmdetails',
             srcmdetails: '/register/srcmdetails',
             familydetails: '/register/familydetails',
             partnerpreferences: '/register/partnerpreferences',
             aboutyou: '/register/aboutyou',
             dashboard: '/matches',
           }
-          const route = routeMap[screenName] || '/register/kycverification'
+          const route = routeMap[screenName] || '/register/srcmdetails'
           navigate(route, { replace: true })
         } else {
-          navigate('/register/kycverification', { replace: true })
+          navigate('/register/srcmdetails', { replace: true })
         }
       } else {
         showToast(response.message || 'Failed to update social details', 'error')

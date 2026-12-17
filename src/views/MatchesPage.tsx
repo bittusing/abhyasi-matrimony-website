@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AdjustmentsHorizontalIcon, CheckIcon, MagnifyingGlassIcon, ShieldCheckIcon } from '@heroicons/react/24/outline'
+import { AdjustmentsHorizontalIcon, CheckIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline'
 import { Link, NavLink, useSearchParams } from '@/lib/router'
 import { cn } from '@/lib/cn'
 import { readOpenList } from '@/lib/openList'
 import { Button } from '../components/common/Button'
-import { KYCModal } from '../components/forms/KYCModal'
 import { BannerSlider } from '../components/member/BannerSlider'
 import { EmptyState, MatchList } from '../components/member/MatchList'
 import { RefineMatches } from '../components/member/RefineMatches'
@@ -20,31 +19,33 @@ const tabs = [
   { label: 'Top profiles', to: '/matches/top' },
 ]
 
-/** Only members in India can verify with Aadhaar. */
-const VerifyCard = () => {
-  const { member, refreshMember } = useMember()
-  const [open, setOpen] = useState(false)
-  if (member.countryCode !== '+91' || member.kycStatus === 'verified') return null
-
-  return (
-    <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4">
-      <ShieldCheckIcon className="h-9 w-9 flex-shrink-0 text-emerald-600" aria-hidden="true" />
-      <div className="min-w-[180px] flex-1">
-        <p className="font-semibold text-slate-900">Verify your identity</p>
-        <p className="text-sm text-slate-600">Verify with Aadhaar to get a Verified badge on your profile.</p>
-      </div>
-      <Button onClick={() => setOpen(true)}>Verify now</Button>
-      <KYCModal
-        open={open}
-        onClose={() => setOpen(false)}
-        onSuccess={() => {
-          setOpen(false)
-          void refreshMember()
-        }}
-      />
-    </div>
-  )
-}
+// Aadhaar/PAN verification is switched off for now. To bring it back, restore this card, its imports
+// (ShieldCheckIcon, KYCModal) and its place in `between` below.
+// /** Only members in India can verify with Aadhaar. */
+// const VerifyCard = () => {
+//   const { member, refreshMember } = useMember()
+//   const [open, setOpen] = useState(false)
+//   if (member.countryCode !== '+91' || member.kycStatus === 'verified') return null
+//
+//   return (
+//     <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-4">
+//       <ShieldCheckIcon className="h-9 w-9 flex-shrink-0 text-emerald-600" aria-hidden="true" />
+//       <div className="min-w-[180px] flex-1">
+//         <p className="font-semibold text-slate-900">Verify your identity</p>
+//         <p className="text-sm text-slate-600">Verify with Aadhaar to get a Verified badge on your profile.</p>
+//       </div>
+//       <Button onClick={() => setOpen(true)}>Verify now</Button>
+//       <KYCModal
+//         open={open}
+//         onClose={() => setOpen(false)}
+//         onSuccess={() => {
+//           setOpen(false)
+//           void refreshMember()
+//         }}
+//       />
+//     </div>
+//   )
+// }
 
 const MatchesView = ({ list: name, banner }: { list: MatchListName; banner?: boolean }) => {
   // Coming back from a profile shows the same search again.
@@ -86,7 +87,8 @@ const MatchesView = ({ list: name, banner }: { list: MatchListName; banner?: boo
     setFilters(withFilter(filters, 'smart', smart.includes(value) ? smart.filter((each) => each !== value) : [...smart, value]))
 
   const between = [
-    { after: 2, content: <VerifyCard /> },
+    // Aadhaar/PAN verification is switched off for now.
+    // { after: 2, content: <VerifyCard /> },
     ...(banner && !isFiltering ? [{ after: 5, content: <BannerSlider /> }] : []),
   ]
 
