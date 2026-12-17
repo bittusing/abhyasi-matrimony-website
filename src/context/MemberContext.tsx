@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Navigate } from '@/lib/router'
 import { photoUrl } from '@/lib/backendUrl'
 import { registrationRoutes } from '@/lib/registration'
+import { readSavedMember, saveMember, signOut } from '@/lib/session'
 import { Button } from '../components/common/Button'
 import { Spinner } from '../components/common/Spinner'
 import { ApiError, useApiClient } from '../hooks/useApiClient'
@@ -41,23 +42,43 @@ const photoOf = ({ _id, profilePic = [] }: Omit<Member, 'photo'>) => {
   return primary?.id ? photoUrl(_id, primary.id, 960) : null
 }
 
-/** Loads the signed-in member and lets only fully registered members see the member area. */
+type Account = Omit<Member, 'photo'>
+type Getter = ReturnType<typeof useApiClient>['get']
+
+/** Started at login, so the member is on the way while the next page opens. */
+let early: Promise<Account> | null = null
+
+export const preloadMember = (get: Getter) => {
+  early = get<{ data: Account }>('auth/getUser').then(({ data }) => data)
+  early.catch(() => undefined) // whoever uses it handles the failure
+}
+
+/**
+ * Loads the signed-in member and lets only fully registered members see the member area.
+ * The member saved on this browser is shown at once and refreshed in the background, so pages do not wait for it.
+ */
 export const MemberProvider = ({ children }: { children: ReactNode }) => {
   const { get } = useApiClient()
-  const [member, setMember] = useState<Member | null>(null)
+  const [member, setMember] = useState<Member | null>(() => readSavedMember<Member>())
   const [failure, setFailure] = useState<'signed-out' | 'unreachable' | null>(null)
 
   const refreshMember = useCallback(async () => {
     setFailure(null)
+    const started = early
+    early = null
     try {
-      const { data } = await get<{ data: Omit<Member, 'photo'> }>('auth/getUser')
-      setMember({ ...data, photo: photoOf(data) })
+      const data = started ? await started : (await get<{ data: Account }>('auth/getUser')).data
+      const fresh = { ...data, photo: photoOf(data) }
+      setMember(fresh)
+      saveMember(fresh)
+      // Members who signed up with an OTP have no saved id yet; lists opened from a page need it.
+      if (data._id) window.localStorage.setItem('abhyasi-user-id', data._id)
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
-        window.localStorage.removeItem('abhyasi-token')
-        window.localStorage.removeItem('abhyasi-user-id')
+        signOut()
         setFailure('signed-out')
       } else {
+        // A member already on screen stays; the next refresh tries again.
         setFailure('unreachable')
       }
     }

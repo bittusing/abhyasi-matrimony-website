@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const VerificationPendingPage = dynamic(() => import('@/views/VerificationPendingPage').then((m) => m.VerificationPendingPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { VerificationPendingPage } from '@/views/VerificationPendingPage'
 
 export default function Page() {
-  return <VerificationPendingPage />
+  return (
+    <ClientOnly>
+      <VerificationPendingPage />
+    </ClientOnly>
+  )
 }

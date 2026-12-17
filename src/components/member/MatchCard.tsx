@@ -110,7 +110,7 @@ export const MatchCard = ({ profile, actions, interestSent, pending, note, offer
       className="grid scroll-mt-40 grid-cols-[128px_minmax(0,1fr)] overflow-hidden rounded-xl border border-slate-200 bg-white sm:grid-cols-[168px_minmax(0,1fr)]"
     >
       <div className="relative min-h-[188px] bg-slate-200 sm:row-span-2 sm:min-h-[222px]">
-        <Link to={profileUrl} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
+        <Link to={profileUrl} prefetch={false} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
           <MemberPhoto
             src={profile.photo}
             gender={profile.gender}
@@ -160,7 +160,7 @@ export const MatchCard = ({ profile, actions, interestSent, pending, note, offer
           <Ribbon profile={profile} />
         </div>
 
-        <Link to={profileUrl} className="block flex-1 px-3 sm:px-4">
+        <Link to={profileUrl} prefetch={false} className="block flex-1 px-3 sm:px-4">
           <h2 className="flex items-center gap-1.5 font-display text-xl font-semibold text-slate-900 sm:text-2xl">
             <span className="truncate">
               {profile.name}
@@ -206,7 +206,7 @@ export const MatchCard = ({ profile, actions, interestSent, pending, note, offer
               }
               if (action === 'contact') {
                 return (
-                  <Link key={action} to={`${profileUrl}?contact=1`} className={actionClass}>
+                  <Link key={action} to={`${profileUrl}?contact=1`} prefetch={false} className={actionClass}>
                     <PhoneIcon className="h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
                     Contact
                   </Link>

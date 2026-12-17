@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const TopProfilesPage = dynamic(() => import('@/views/MatchesPage').then((m) => m.TopProfilesPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { TopProfilesPage } from '@/views/MatchesPage'
 
 export default function Page() {
-  return <TopProfilesPage />
+  return (
+    <ClientOnly>
+      <TopProfilesPage />
+    </ClientOnly>
+  )
 }

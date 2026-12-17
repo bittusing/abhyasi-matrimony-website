@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Bars3Icon, XMarkIcon } from '@heroicons/react/24/outline'
 import { Link, useLocation, useNavigate } from '@/lib/router'
+import { signOut } from '@/lib/session'
 import { ConfirmModal } from '../forms/ConfirmModal'
 
 const groups = [
@@ -64,8 +65,7 @@ export const AccountMenu = () => {
   }, [open])
 
   const logout = () => {
-    window.localStorage.removeItem('abhyasi-token')
-    window.localStorage.removeItem('abhyasi-user-id')
+    signOut()
     navigate('/login', { replace: true })
   }
 

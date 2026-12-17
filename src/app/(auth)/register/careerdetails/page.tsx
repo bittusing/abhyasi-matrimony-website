@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const CareerDetailsPage = dynamic(() => import('@/views/CareerDetailsPage').then((m) => m.CareerDetailsPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { CareerDetailsPage } from '@/views/CareerDetailsPage'
 
 export default function Page() {
-  return <CareerDetailsPage />
+  return (
+    <ClientOnly>
+      <CareerDetailsPage />
+    </ClientOnly>
+  )
 }

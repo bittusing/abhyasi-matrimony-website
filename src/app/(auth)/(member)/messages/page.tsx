@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const ChatListPage = dynamic(() => import('@/views/ChatListPage').then((m) => m.ChatListPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { ChatListPage } from '@/views/ChatListPage'
 
 export default function Page() {
-  return <ChatListPage />
+  return (
+    <ClientOnly>
+      <ChatListPage />
+    </ClientOnly>
+  )
 }

@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const JustJoinedPage = dynamic(() => import('@/views/MatchesPage').then((m) => m.JustJoinedPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { JustJoinedPage } from '@/views/MatchesPage'
 
 export default function Page() {
-  return <JustJoinedPage />
+  return (
+    <ClientOnly>
+      <JustJoinedPage />
+    </ClientOnly>
+  )
 }

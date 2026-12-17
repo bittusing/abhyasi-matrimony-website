@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const EditHoroscopePage = dynamic(() => import('@/views/EditHoroscopePage').then((m) => m.EditHoroscopePage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { EditHoroscopePage } from '@/views/EditHoroscopePage'
 
 export default function Page() {
-  return <EditHoroscopePage />
+  return (
+    <ClientOnly>
+      <EditHoroscopePage />
+    </ClientOnly>
+  )
 }

@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const PrivacyPolicyPage = dynamic(() => import('@/views/PrivacyPolicyPage').then((m) => m.PrivacyPolicyPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { PrivacyPolicyPage } from '@/views/PrivacyPolicyPage'
 
 export default function Page() {
-  return <PrivacyPolicyPage />
+  return (
+    <ClientOnly>
+      <PrivacyPolicyPage />
+    </ClientOnly>
+  )
 }

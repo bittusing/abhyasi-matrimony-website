@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const ChangePasswordPage = dynamic(() => import('@/views/ChangePasswordPage').then((m) => m.ChangePasswordPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { ChangePasswordPage } from '@/views/ChangePasswordPage'
 
 export default function Page() {
-  return <ChangePasswordPage />
+  return (
+    <ClientOnly>
+      <ChangePasswordPage />
+    </ClientOnly>
+  )
 }

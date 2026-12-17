@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const ShortlistedPage = dynamic(() => import('@/views/ActivityListsPage').then((m) => m.ShortlistedPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { ShortlistedPage } from '@/views/ActivityListsPage'
 
 export default function Page() {
-  return <ShortlistedPage />
+  return (
+    <ClientOnly>
+      <ShortlistedPage />
+    </ClientOnly>
+  )
 }

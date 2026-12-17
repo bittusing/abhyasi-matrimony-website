@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const PartnerPreferencesPage = dynamic(() => import('@/views/PartnerPreferencesPage').then((m) => m.PartnerPreferencesPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { PartnerPreferencesPage } from '@/views/PartnerPreferencesPage'
 
 export default function Page() {
-  return <PartnerPreferencesPage />
+  return (
+    <ClientOnly>
+      <PartnerPreferencesPage />
+    </ClientOnly>
+  )
 }

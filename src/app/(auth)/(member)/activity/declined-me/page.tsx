@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const DeclinedByThemPage = dynamic(() => import('@/views/ActivityListsPage').then((m) => m.DeclinedByThemPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { DeclinedByThemPage } from '@/views/ActivityListsPage'
 
 export default function Page() {
-  return <DeclinedByThemPage />
+  return (
+    <ClientOnly>
+      <DeclinedByThemPage />
+    </ClientOnly>
+  )
 }

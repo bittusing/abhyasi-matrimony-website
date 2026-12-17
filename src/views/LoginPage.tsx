@@ -5,11 +5,12 @@ import { Button } from '../components/common/Button'
 import { AuthLayout } from '../components/forms/AuthLayout'
 import { PasswordInput } from '../components/forms/PasswordInput'
 import { TextInput } from '../components/forms/TextInput'
+import { preloadMember } from '../context/MemberContext'
 import { useApiClient } from '../hooks/useApiClient'
 import type { AuthResponse } from '../types/auth'
 
 export const LoginPage = () => {
-  const { post } = useApiClient()
+  const { get, post } = useApiClient()
   const navigate = useNavigate()
   const [phoneNumber, setPhoneNumber] = useState('')
   const [password, setPassword] = useState('')
@@ -27,6 +28,8 @@ export const LoginPage = () => {
       })
       window.localStorage.setItem('abhyasi-token', token)
       window.localStorage.setItem('abhyasi-user-id', id)
+      // The member area needs the member first: ask for it now instead of after the page has opened.
+      if (screenName?.toLowerCase() === 'dashboard') preloadMember(get)
       // Members who have not finished registration continue where they stopped.
       navigate(registrationRoutes[screenName?.toLowerCase() ?? ''] ?? '/matches', { replace: true })
     } catch (err) {

@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const NotificationPage = dynamic(() => import('@/views/NotificationPage').then((m) => m.NotificationPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { NotificationPage } from '@/views/NotificationPage'
 
 export default function Page() {
-  return <NotificationPage />
+  return (
+    <ClientOnly>
+      <NotificationPage />
+    </ClientOnly>
+  )
 }

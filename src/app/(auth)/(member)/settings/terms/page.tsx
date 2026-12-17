@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const TermsConditionsPage = dynamic(() => import('@/views/TermsConditionsPage').then((m) => m.TermsConditionsPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { TermsConditionsPage } from '@/views/TermsConditionsPage'
 
 export default function Page() {
-  return <TermsConditionsPage />
+  return (
+    <ClientOnly>
+      <TermsConditionsPage />
+    </ClientOnly>
+  )
 }

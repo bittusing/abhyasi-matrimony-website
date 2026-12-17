@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { signOut } from '@/lib/session'
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
@@ -54,6 +55,13 @@ export const useApiClient = () => {
         ...init,
         headers,
       })
+
+      // A refused token (account removed, or signed out elsewhere) ends the session on every page.
+      // Choosing a new password uses its own short token and shows its own message instead.
+      if (response.status === 401 && token && !normalizedPath.startsWith('/auth/updateForgottenPassword')) {
+        signOut()
+        if (!window.location.pathname.startsWith('/login')) window.location.replace('/login')
+      }
 
       if (!response.ok) {
         let errorMessage = response.statusText || 'Unknown error'

@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const DeleteProfilePage = dynamic(() => import('@/views/DeleteProfilePage').then((m) => m.DeleteProfilePage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { DeleteProfilePage } from '@/views/DeleteProfilePage'
 
 export default function Page() {
-  return <DeleteProfilePage />
+  return (
+    <ClientOnly>
+      <DeleteProfilePage />
+    </ClientOnly>
+  )
 }

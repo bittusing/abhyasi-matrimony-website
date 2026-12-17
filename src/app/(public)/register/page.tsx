@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const RegisterPage = dynamic(() => import('@/views/RegisterPage').then((m) => m.RegisterPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { RegisterPage } from '@/views/RegisterPage'
 
 export default function Page() {
-  return <RegisterPage />
+  return (
+    <ClientOnly>
+      <RegisterPage />
+    </ClientOnly>
+  )
 }

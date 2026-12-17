@@ -35,6 +35,7 @@ type SectionProps = {
 const LargeCard = ({ profile }: { profile: MatchProfile }) => (
   <Link
     to={`/profile/${profile.id}`}
+    prefetch={false}
     className="relative block h-60 w-44 flex-shrink-0 overflow-hidden rounded-xl bg-slate-200"
   >
     <MemberPhoto
@@ -57,6 +58,7 @@ const LargeCard = ({ profile }: { profile: MatchProfile }) => (
 const SmallCard = ({ profile }: { profile: MatchProfile }) => (
   <Link
     to={`/profile/${profile.id}`}
+    prefetch={false}
     className="block w-36 flex-shrink-0 rounded-xl border border-slate-200 p-4 text-center transition hover:border-brand-300"
   >
     <MemberPhoto

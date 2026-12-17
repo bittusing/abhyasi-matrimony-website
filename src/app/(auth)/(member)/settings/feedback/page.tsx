@@ -1,9 +1,12 @@
 'use client'
 
-import dynamic from 'next/dynamic'
-
-const FeedbackPage = dynamic(() => import('@/views/FeedbackPage').then((m) => m.FeedbackPage), { ssr: false })
+import { ClientOnly } from '@/lib/ClientOnly'
+import { FeedbackPage } from '@/views/FeedbackPage'
 
 export default function Page() {
-  return <FeedbackPage />
+  return (
+    <ClientOnly>
+      <FeedbackPage />
+    </ClientOnly>
+  )
 }
