@@ -9,6 +9,7 @@ import { useUserProfile } from '../hooks/useUserProfile'
 import { useLookup } from '../hooks/useLookup'
 import { showToast } from '../utils/toast'
 import { RegistrationStep } from '../components/forms/RegistrationStep'
+import { missingMessage } from '../utils/registrationChecks'
 
 type GetUserResponse = {
   code: string
@@ -99,6 +100,16 @@ export const SocialDetailsPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    const problem = missingMessage([
+      ['marital status', formData.maritalStatus],
+      ['mother tongue', formData.motherTongue],
+      ['religion', formData.religion],
+      ['caste', formData.castNoBar || !getPickerOptions('caste').length || formData.cast],
+    ])
+    if (problem) {
+      showToast(problem, 'error')
+      return
+    }
     setSubmitting(true)
 
     // The server also accepts a label, so a list that failed to load does not block the member.
@@ -293,7 +304,7 @@ export const SocialDetailsPage = () => {
               label="Religion"
               value={formData.religion}
               options={religionOptions}
-              onChange={(value) => setFormData((prev) => ({ ...prev, religion: value }))}
+              onChange={(value) => setFormData((prev) => ({ ...prev, religion: value, cast: '' }))}
             />
             <label className="flex items-center gap-2 text-sm text-slate-600">
               <input

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-const STEP_COUNT = 7
+const STEP_COUNT = 6
 
 type RegistrationStepProps = {
   step: number

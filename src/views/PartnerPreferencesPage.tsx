@@ -307,7 +307,7 @@ export const PartnerPreferencesPage = () => {
   }
 
   return (
-    <RegistrationStep step={7} title="Partner preference" subtitle="We use this to choose your matches.">
+    <RegistrationStep step={5} title="Partner preference" subtitle="We use this to choose your matches.">
 
       <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
         {/* Basic Preferences Card */}

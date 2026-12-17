@@ -167,7 +167,8 @@ export const AboutYouPage = () => {
           throw new Error('Upload response missing file ID or user ID')
         }
       } else {
-        throw new Error(data?.message || data?.error || 'Failed to upload image')
+        // The server explains the problem in `err` (a text, or an object with `msg`).
+        throw new Error(data?.err?.msg || data?.err || data?.message || 'Failed to upload image')
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to upload image'
@@ -231,7 +232,7 @@ export const AboutYouPage = () => {
 
   return (
     <RegistrationStep
-      step={7}
+      step={6}
       title="Photo and introduction"
       subtitle="Profiles with a clear photo get more replies."
     >
@@ -272,14 +273,13 @@ export const AboutYouPage = () => {
                 <span>Upload</span>
               </button>
             )}
-            {uploadError && <p className="mt-2 text-sm text-red-500">{uploadError}</p>}
           </div>
 
           <CounterTextarea
             label="Tell us about yourself"
             value={formData.aboutMe}
             onChange={(value) => setFormData((prev) => ({ ...prev, aboutMe: value }))}
-            maxLength={125}
+            maxLength={500}
           />
 
           <div className="flex flex-col gap-3 pt-2">
@@ -322,6 +322,9 @@ export const AboutYouPage = () => {
               >
                 {uploadingImage ? 'Uploading...' : 'Upload Image'}
               </Button>
+              {uploadError && (
+                <p role="alert" className="text-center text-sm text-red-600">{uploadError}</p>
+              )}
               <button
                 type="button"
                 className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-500"

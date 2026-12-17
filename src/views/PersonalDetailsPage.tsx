@@ -10,6 +10,7 @@ import { useUserProfile } from '../hooks/useUserProfile'
 import { useLookup } from '../hooks/useLookup'
 import { showToast } from '../utils/toast'
 import { RegistrationStep } from '../components/forms/RegistrationStep'
+import { missingMessage, yearsAgo } from '../utils/registrationChecks'
 
 type GetUserResponse = {
   code: string
@@ -437,9 +438,16 @@ export const PersonalDetailsPage = () => {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     
-    // Validate required fields
-    if (!formData.gender) {
-      showToast('Please select your gender', 'error')
+    const problem = missingMessage([
+      ['gender', formData.gender],
+      ['date of birth', formData.dob],
+      ['height', formData.height],
+      ['country', formData.countryValue],
+      ['state', !states.length || formData.stateValue],
+      ['city', !cities.length || formData.cityValue],
+    ])
+    if (problem) {
+      showToast(problem, 'error')
       return
     }
     
@@ -589,8 +597,9 @@ export const PersonalDetailsPage = () => {
                  <TextInput
                   label="Date of Birth"
                   type="date"
-                  min={new Date(new Date().setFullYear(new Date().getFullYear() - 100)).toISOString().split('T')[0]}
-                  max={new Date(new Date().setFullYear(new Date().getFullYear() - 18)).toISOString().split('T')[0]}
+                  min={yearsAgo(100)}
+                  max={yearsAgo(formData.gender === 'Male' ? 21 : 18)}
+                  hint="Men must be 21 or older, women 18 or older."
                   placeholder="Select date of birth"
                   value={formData.dob ? formData.dob.slice(0, 10) : ''}
                   onChange={(e) =>

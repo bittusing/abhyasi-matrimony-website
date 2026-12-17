@@ -72,6 +72,8 @@ export const FeedbackPage = () => {
                   key={star}
                   type="button"
                   onClick={() => setRating(star)}
+                  aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                  aria-pressed={rating === star}
                   onMouseEnter={() => setHoveredRating(star)}
                   onMouseLeave={() => setHoveredRating(0)}
                   className="transition-transform hover:scale-110"

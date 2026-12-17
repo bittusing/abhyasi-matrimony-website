@@ -338,7 +338,7 @@ export const FamilyDetailsPage = () => {
 
   return (
     <RegistrationStep
-      step={6}
+      step={5}
       title="Family details"
       subtitle="Tell us about your family."
     >

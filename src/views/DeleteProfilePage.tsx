@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from '@/lib/router'
+import { signOut } from '@/lib/session'
 import { Button } from '../components/common/Button'
+import { ConfirmModal } from '../components/forms/ConfirmModal'
+import { showToast as showGlobalToast } from '../utils/toast'
 import { useDeleteProfile } from '../hooks/useDeleteProfile'
 import { PageHeader } from '../components/member/PageHeader'
 
@@ -26,6 +30,8 @@ export const DeleteProfilePage = () => {
   const [toast, setToast] = useState<ToastState>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const { deleteProfile, isDeleting } = useDeleteProfile()
+  const [confirming, setConfirming] = useState(false)
+  const navigate = useNavigate()
 
   const showToast = (message: string, variant: ToastVariant) => {
     setToast({ message, variant })
@@ -39,7 +45,7 @@ export const DeleteProfilePage = () => {
     return () => window.clearTimeout(timer)
   }, [toast])
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!selectedReason) {
       const errorMessage = 'Please select a reason before continuing.'
@@ -49,15 +55,22 @@ export const DeleteProfilePage = () => {
     }
 
     setFormError(null)
+    setConfirming(true)
+  }
+
+  const deleteAccount = async () => {
+    setConfirming(false)
+    if (!selectedReason) return
 
     try {
-      const response = await deleteProfile({
+      await deleteProfile({
         reasonForDeletion: selectedReason,
         deletionComment: comment.trim() || 'No additional details provided.',
       })
-      showToast(response?.message ?? 'Profile deleted successfully!', 'success')
-      setComment('')
-      setSelectedReason(null)
+      // The account is gone, so this browser must forget it too.
+      signOut()
+      showGlobalToast('Your profile has been deleted.', 'success')
+      navigate('/', { replace: true })
     } catch (error) {
       const message =
         error instanceof Error
@@ -144,6 +157,16 @@ export const DeleteProfilePage = () => {
           </Button>
         </form>
       </section>
+
+      <ConfirmModal
+        open={confirming}
+        title="Delete your profile?"
+        description="Your profile, interests and matches are removed for good. This cannot be undone."
+        cancelLabel="Keep my profile"
+        confirmLabel="Delete"
+        onCancel={() => setConfirming(false)}
+        onConfirm={deleteAccount}
+      />
 
       {toast && (
         <div className="fixed inset-x-4 bottom-24 z-50 sm:left-auto sm:right-6 lg:bottom-6">

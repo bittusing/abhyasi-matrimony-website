@@ -10,6 +10,7 @@ import { useUserProfile } from '../hooks/useUserProfile'
 import { useLookup } from '../hooks/useLookup'
 import { showToast } from '../utils/toast'
 import { RegistrationStep } from '../components/forms/RegistrationStep'
+import { missingMessage } from '../utils/registrationChecks'
 
 type GetUserResponse = {
   code: string
@@ -226,6 +227,17 @@ export const CareerDetailsPage = () => {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    const notWorking = formData.employed_in === 'not_working'
+    const problem = missingMessage([
+      ['highest qualification', formData.education.qualification],
+      ['type of work', formData.employed_in],
+      ['occupation', notWorking || formData.occupation],
+      ['income', notWorking || formData.income],
+    ])
+    if (problem) {
+      showToast(problem, 'error')
+      return
+    }
     setSubmitting(true)
 
     try {

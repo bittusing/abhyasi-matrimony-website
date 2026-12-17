@@ -167,7 +167,8 @@ export const SRCMDetailsPage = () => {
           throw new Error('Upload response missing fileName')
         }
       } else {
-        throw new Error(data?.message || data?.error || 'Failed to upload image')
+        // The server explains the problem in `err` (a text, or an object with `msg`).
+        throw new Error(data?.err?.msg || data?.err || data?.message || 'Failed to upload image')
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to upload image'
@@ -273,7 +274,7 @@ export const SRCMDetailsPage = () => {
 
   return (
     <RegistrationStep
-      step={5}
+      step={4}
       title="Heartfulness details"
       subtitle="Tell us about your journey with SRCM / Heartfulness."
     >
@@ -317,7 +318,6 @@ export const SRCMDetailsPage = () => {
                 <span>Upload</span>
               </button>
             )}
-            {uploadError && <p className="mt-2 text-sm text-red-500">{uploadError}</p>}
           </div>
 
           <TextInput
@@ -392,6 +392,9 @@ export const SRCMDetailsPage = () => {
               >
                 {uploadingImage ? 'Uploading...' : 'Upload Image'}
               </Button>
+              {uploadError && (
+                <p role="alert" className="text-center text-sm text-red-600">{uploadError}</p>
+              )}
               <button
                 type="button"
                 className="w-full rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-500"
