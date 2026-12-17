@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline'
 import { Link, useLocation } from '@/lib/router'
 import { cn } from '@/lib/cn'
+import { updateOpenList } from '@/lib/openList'
 import { useMember } from '../../context/MemberContext'
 import { NotificationCountProvider } from '../../context/NotificationCountContext'
 import { useNotificationCounts } from '../../hooks/useNotificationCounts'
@@ -35,6 +36,9 @@ const sections: Section[] = [
 ]
 
 const isUnder = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`)
+
+/** The menu leads to a new list. Only going back shows the one that was left. */
+const startAfresh = () => updateOpenList({ viewed: undefined })
 
 const iconButton =
   'relative flex h-10 w-10 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100'
@@ -83,26 +87,23 @@ export const MemberLayout = ({ children }: { children: ReactNode }) => {
 
         <div className="mx-auto grid max-w-[1000px] gap-6 px-3 pb-24 pt-4 sm:px-4 lg:grid-cols-[272px_minmax(0,1fr)] lg:pb-12 lg:pt-6">
           <aside className="hidden lg:block">
-            <div className="sticky top-[88px] rounded-2xl bg-white py-6 shadow-sm">
-              <div className="px-6 text-center">
-                <Link to="/my-profile" className="inline-block">
+            <div className="sticky top-[88px] rounded-xl border border-slate-200 bg-white py-5">
+              <div className="flex items-center gap-4 px-5">
+                <Link to="/my-profile" className="flex-shrink-0">
                   <MemberPhoto
                     src={member.photo}
                     gender={member.gender}
                     alt="Your profile photo"
-                    className="mx-auto h-24 w-24 rounded-full object-cover object-top"
+                    className="h-[72px] w-[72px] rounded-full object-cover object-top"
                   />
                 </Link>
-                <p className="mt-3 truncate font-display text-xl font-semibold text-slate-900">Hi {name}!</p>
-                <p className="mt-0.5 text-sm text-slate-600">
-                  {formatProfileCode(member.heartsId)}
-                  <span aria-hidden="true" className="mx-2 text-slate-300">
-                    |
-                  </span>
-                  <Link to="/my-profile" className="font-semibold text-brand-700 hover:text-brand-600">
+                <div className="min-w-0">
+                  <p className="truncate font-display text-xl font-semibold text-slate-900">Hi {name}!</p>
+                  <p className="mt-0.5 text-sm text-slate-600">{formatProfileCode(member.heartsId)}</p>
+                  <Link to="/my-profile" className="text-sm font-semibold text-brand-700 hover:text-brand-600">
                     Edit profile
                   </Link>
-                </p>
+                </div>
               </div>
               <nav aria-label="Main" className="mt-5 border-t border-slate-100 pt-2">
                 {sections.map((section) => {
@@ -111,13 +112,13 @@ export const MemberLayout = ({ children }: { children: ReactNode }) => {
                     <Link
                       key={section.to}
                       to={section.to}
+                      onClick={startAfresh}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex items-center gap-3 px-6 py-3.5 text-[15px] transition hover:bg-slate-50',
-                        active ? 'font-semibold text-brand-700' : 'text-slate-700',
+                        'flex items-center gap-3 px-5 py-3.5 text-[15px] transition hover:bg-slate-50',
+                        active ? 'font-semibold text-slate-900' : 'text-slate-600',
                       )}
                     >
-                      <section.icon className="h-5 w-5" aria-hidden="true" />
                       <span className="flex-1">{section.label}</span>
                       {newIn[section.to] > 0 && (
                         <span className="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
@@ -146,6 +147,7 @@ export const MemberLayout = ({ children }: { children: ReactNode }) => {
                 <Link
                   key={section.to}
                   to={section.to}
+                  onClick={startAfresh}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
                     'relative flex flex-col items-center gap-1 py-2.5 text-xs',

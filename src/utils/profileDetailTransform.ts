@@ -104,6 +104,7 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
     goldBadge: Boolean(data.miscellaneous.goldBadge),
     spotlight: Boolean(data.miscellaneous.isSpotlight),
     photosHidden: Boolean(data.miscellaneous.photosHidden),
+    photoRequested: Boolean(data.miscellaneous.photoRequested),
     superSent: Boolean(data.miscellaneous.isSuperSent),
     superReceived: Boolean(data.miscellaneous.isSuperReceived),
     contactSharedWithMe: Boolean(data.miscellaneous.contactSharedWithMe),
@@ -198,6 +199,9 @@ export const transformProfileDetailV1 = (data: ProfileDetailData): ProfileViewDa
       matchPercentage: data.matchPercentage,
       matchData: data.matchData || [],
     },
+
+    inCommon: data.inCommon ?? [],
+    lookingFor: data.lookingFor ?? [],
 
     allProfilePics,
     isUnlocked: data.miscellaneous.isUnlocked,

@@ -1,4 +1,5 @@
 import type { FilterChip } from './filters'
+import type { MatchProfile } from './match'
 // API Response types
 export type ApiProfileResponse = {
   code: string
@@ -47,6 +48,9 @@ export type ApiProfile = {
   displayName?: string | null
   lastActiveAt?: string
   joinedAt?: string
+  isCompatible?: boolean
+  receivedInterest?: MatchProfile['receivedInterest']
+  photoRequested?: boolean
   labels?: {
     caste?: string
     city?: string

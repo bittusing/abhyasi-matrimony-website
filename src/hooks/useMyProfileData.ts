@@ -13,6 +13,8 @@ type MyProfileApiData = {
     residentialStatus?: string
     heartsId: number
     photoPrivacy?: PhotoPrivacy
+    /** How many members have asked to see a photo */
+    photoRequests?: number
     profilePic: Array<{
       s3Link: string
       id: string

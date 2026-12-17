@@ -34,6 +34,7 @@ export type ProfileDetailData = {
     lastActiveAt?: string
     isSpotlight?: boolean
     photosHidden?: boolean
+    photoRequested?: boolean
     isSuperSent?: boolean
     isSuperReceived?: boolean
     contactSharedWithMe?: boolean
@@ -139,4 +140,15 @@ export type ProfileDetailData = {
     value: string
   }>
   matchPercentage?: string
+  /** What the viewer and this member have in common, e.g. "Lucknow" or "Reading" */
+  inCommon?: string[]
+  lookingFor?: PartnerWish[]
+}
+
+/** One thing a member looks for in a partner, and whether the viewer fits. */
+export type PartnerWish = {
+  section: 'basic' | 'career' | 'horoscope'
+  label: string
+  value: string
+  isMatched: boolean
 }

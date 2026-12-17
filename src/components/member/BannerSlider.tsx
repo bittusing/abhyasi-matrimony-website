@@ -20,7 +20,7 @@ export const BannerSlider = () => {
       aria-label="Heartfulness weddings"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative mb-4 h-44 overflow-hidden rounded-2xl bg-slate-200 shadow-sm sm:h-60"
+      className="relative h-44 overflow-hidden rounded-xl bg-slate-200 sm:h-60"
     >
       {slides.map((src, index) => (
         <img

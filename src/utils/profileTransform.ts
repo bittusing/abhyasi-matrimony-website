@@ -4,7 +4,7 @@ import type { MatchProfile } from '../types/match'
 
 export const formatProfileCode = (heartsId?: number | string) => (heartsId ? `ABH-${heartsId}` : '')
 
-const formatHeight = (inches: number) => `${Math.floor(inches / 12)}'${inches % 12}"`
+const formatHeight = (inches: number) => `${Math.floor(inches / 12)}ft ${inches % 12}in`
 
 const ageFrom = (dob: string) => {
   const birth = new Date(dob)
@@ -44,9 +44,12 @@ export const transformApiProfile = (profile: ApiProfile): MatchProfile => {
     shortlisted: Boolean(profile.isShortlisted),
     ignored: Boolean(profile.isIgnored),
     sentInterest: profile.sentInterest,
+    receivedInterest: profile.receivedInterest,
     superSent: Boolean(profile.isSuperSent),
     superReceived: Boolean(profile.isSuperReceived),
     spotlight: Boolean(profile.isSpotlight),
+    compatible: Boolean(profile.isCompatible),
+    photoRequested: Boolean(profile.photoRequested),
     lastActiveAt: profile.lastActiveAt,
     joinedAt: profile.joinedAt,
   }

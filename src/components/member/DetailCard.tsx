@@ -31,22 +31,3 @@ export const SectionCard = ({
     <div className="mt-4">{children}</div>
   </section>
 )
-
-/** A section of a profile. Rows without a value are left out; with none left, nothing is shown. */
-export const DetailCard = ({ title, text, rows }: { title: string; text?: string; rows: DetailRow[] }) => {
-  const filled = rows.map(([label, value]) => [label, readValue(value)]).filter(([, value]) => value)
-  if (filled.length === 0 && !text) return null
-  return (
-    <SectionCard title={title}>
-      {text && <p className="mb-4 whitespace-pre-line text-[15px] leading-6 text-slate-700">{text}</p>}
-      <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-        {filled.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className="text-[15px] text-slate-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </SectionCard>
-  )
-}

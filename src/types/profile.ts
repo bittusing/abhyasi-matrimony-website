@@ -1,4 +1,4 @@
-import type { InterestStatus } from './profileView'
+import type { InterestStatus, PartnerWish } from './profileView'
 
 // Extended profile data for profile view page
 export type ProfileViewData = {
@@ -14,6 +14,8 @@ export type ProfileViewData = {
   spotlight?: boolean
   /** The member shows photos only to people they are interested in */
   photosHidden?: boolean
+  /** The viewer has asked to see a photo */
+  photoRequested?: boolean
   superSent?: boolean
   superReceived?: boolean
   /** This member shared their phone number with the viewer */
@@ -88,6 +90,8 @@ export type ProfileViewData = {
       value: string
     }>
   }
+  inCommon: string[]
+  lookingFor: PartnerWish[]
   // Lifestyle Data
   lifestyleData?: {
     dietaryHabits?: string

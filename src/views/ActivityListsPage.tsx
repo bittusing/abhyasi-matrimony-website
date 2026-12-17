@@ -19,7 +19,7 @@ type ActivityListProps = {
 }
 
 const ActivityProfiles = ({ endpoint, actions, emptyTitle, emptyText, notificationType }: Omit<ActivityListProps, 'title' | 'subtitle'>) => {
-  const { loadMore, refetch, ...list } = useProfiles(endpoint, { pageSize: 20 })
+  const { loadMore, refetch, chips: _chips, total: _total, ...list } = useProfiles(endpoint, { pageSize: 20, remember: true })
   const { updateNotificationCount } = useUpdateNotificationCount()
   const markedAsSeen = useRef(new Set<string>())
 

@@ -470,6 +470,11 @@ export const MyProfilePage = () => {
 
       <div id="photos" className="scroll-mt-20">
       <SectionCard title="Photos" subtitle="Clear photos of your face bring more replies.">
+        {Boolean(profile.miscellaneous.photoRequests) && (
+          <p className="mb-4 rounded-xl bg-accent-50 px-4 py-3 text-sm font-medium text-accent-900">
+            {profile.miscellaneous.photoRequests === 1 ? '1 member has' : `${profile.miscellaneous.photoRequests} members have`} asked to see your photo.
+          </p>
+        )}
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
           {photos.map((photo) => (
             <div key={photo.id} className="relative aspect-[3/4] overflow-hidden rounded-xl bg-slate-200">

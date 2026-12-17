@@ -21,6 +21,7 @@ export type ProfileActionType =
   | 'unblock'
   | 'super-interest'
   | 'share-contact'
+  | 'request-photo'
 
 export const useProfileActions = () => {
   const api = useApiClient()
@@ -66,6 +67,13 @@ export const useProfileActions = () => {
       runAction('share-contact', targetId, () =>
         api.post<{ targetId: string; share: boolean }, ApiResponse>('dashboard/shareContact', { targetId, share }),
       ),
+    [api, runAction],
+  )
+
+  /** Lets a member without a photo know that somebody would like to see one. */
+  const requestPhoto = useCallback(
+    (targetId: string) =>
+      runAction('request-photo', targetId, () => api.post<{ targetId: string }, ApiResponse>('dashboard/requestPhoto', { targetId })),
     [api, runAction],
   )
 
@@ -139,6 +147,7 @@ export const useProfileActions = () => {
     sendInterest,
     sendSuperInterest,
     shareContact,
+    requestPhoto,
     unsendInterest,
     acceptInterest,
     declineInterest,
