@@ -3,6 +3,7 @@ import { useNavigate } from '@/lib/router'
 import { Button } from '../components/common/Button'
 import { SelectButton } from '../components/forms/FormComponents'
 import { SelectModal } from '../components/forms/SelectModal'
+import { SelectInput } from '../components/forms/Pickers'
 import { useMyProfileData } from '../hooks/useMyProfileData'
 import { useLookup } from '../hooks/useLookup'
 import { useCountryLookup } from '../hooks/useCountryLookup'
@@ -10,39 +11,6 @@ import { useApiClient } from '../hooks/useApiClient'
 import { showToast } from '../utils/toast'
 import type { LookupOption } from '../types/api'
 import { PageHeader } from '../components/member/PageHeader'
-
-const SelectInput = ({
-  label,
-  value,
-  placeholder,
-  options,
-  onChange,
-  disabled,
-}: {
-  label: string
-  value: string
-  placeholder: string
-  options: LookupOption[]
-  onChange: (value: string) => void
-  disabled?: boolean
-}) => (
-  <label className="block space-y-2">
-    <span className="block text-sm font-medium text-slate-700">{label}</span>
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      disabled={disabled}
-      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
-    >
-      <option value="">{placeholder}</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  </label>
-)
 
 type PickerField = 'religion' | 'motherTongue' | 'income' | 'caste' | 'height' | 'residentialStatus'
 

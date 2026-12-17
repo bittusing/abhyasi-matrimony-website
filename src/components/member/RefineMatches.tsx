@@ -5,6 +5,7 @@ import { useApiClient } from '../../hooks/useApiClient'
 import { countFilters, isRange, withFilter } from '../../hooks/useMatchFilters'
 import type { FilterGroup, FilterOption, FilterRange, MatchFilters, MatchListName } from '../../types/filters'
 import { Button } from '../common/Button'
+import { SelectInput } from '../forms/Pickers'
 import { Spinner } from '../common/Spinner'
 
 type Panel = { total: number; groups: FilterGroup[] }
@@ -138,9 +139,6 @@ const Options = ({ group, chosen, onChange }: OptionsProps) => {
   )
 }
 
-const selectClass =
-  'w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-3 pr-9 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200'
-
 type RangeProps = {
   group: Extract<FilterGroup, { type: 'range' }>
   filters: MatchFilters
@@ -153,25 +151,15 @@ const Ranges = ({ group, filters, onChange }: RangeProps) => (
       const current = filters[key]
       const { min, max } = isRange(current) ? current : {}
       const select = (name: 'min' | 'max', value?: number) => (
-        <label className="block text-sm font-medium text-slate-700">
-          <span className="mb-1.5 block">{name === 'min' ? 'Minimum' : 'Maximum'}</span>
-          <select
-            className={selectClass}
-            value={value ?? ''}
-            onChange={(event) =>
-              onChange(key, { min, max, [name]: event.target.value ? Number(event.target.value) : undefined })
-            }
-          >
-            <option value="">Any</option>
-            {options
-              .filter((option) => (name === 'min' ? !max || option.value <= max : !min || option.value >= min))
-              .map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-          </select>
-        </label>
+        <SelectInput
+          label={name === 'min' ? 'Minimum' : 'Maximum'}
+          title={`${title}: ${name === 'min' ? 'minimum' : 'maximum'}`}
+          value={value === undefined ? '' : String(value)}
+          placeholder="Any"
+          clearLabel="Any"
+          options={options.filter((option) => (name === 'min' ? !max || option.value <= max : !min || option.value >= min))}
+          onChange={(next) => onChange(key, { min, max, [name]: next ? Number(next) : undefined })}
+        />
       )
       return (
         <fieldset key={key} className="space-y-4">

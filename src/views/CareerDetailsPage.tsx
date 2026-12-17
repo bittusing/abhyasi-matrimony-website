@@ -398,7 +398,6 @@ export const CareerDetailsPage = () => {
           isOpen
           title={activePicker === 'employed_in' ? 'Select Employed_in' : `Select ${activePicker.charAt(0).toUpperCase() + activePicker.slice(1)}`}
           options={getPickerOptions(activePicker)}
-          searchable={['occupation', 'employed_in'].includes(activePicker)}
           selected={getPickerValue(activePicker)}
           onClose={() => setActivePicker(null)}
           onConfirm={setPickerValue}

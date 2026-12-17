@@ -552,7 +552,6 @@ export const PersonalDetailsPage = () => {
         isOpen
         title={`Select ${picker.charAt(0).toUpperCase() + picker.slice(1)}`}
         options={getPickerOptions(picker)}
-        searchable={['country', 'state', 'city', 'occupation', 'caste'].includes(picker)}
         selected={getPickerValue(picker)}
         onClose={() => setActivePicker(null)}
         onConfirm={setPickerValue}

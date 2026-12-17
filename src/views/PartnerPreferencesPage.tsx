@@ -7,6 +7,7 @@ import { useUserProfile } from '../hooks/useUserProfile'
 import { useCountryLookup } from '../hooks/useCountryLookup'
 import { showToast } from '../utils/toast'
 import type { LookupDictionary, LookupOption } from '../types/api'
+import { MultiSelectField, SelectInput } from '../components/forms/Pickers'
 import {
   ageOptions as defaultAgeOptions,
   heightOptions as defaultHeightOptions,
@@ -498,6 +499,7 @@ const RangeGroup = ({
         label={minLabel}
         value={minValue}
         placeholder={`Select ${minLabel.toLowerCase()}`}
+        clearLabel="Any"
         options={options}
         onChange={onMinChange}
       />
@@ -505,139 +507,13 @@ const RangeGroup = ({
         label={maxLabel}
         value={maxValue}
         placeholder={`Select ${maxLabel.toLowerCase()}`}
+        clearLabel="Any"
         options={options}
         onChange={onMaxChange}
       />
     </div>
   </div>
 )
-
-const SelectInput = ({
-  label,
-  value,
-  placeholder,
-  options,
-  onChange,
-}: {
-  label: string
-  value: string
-  placeholder: string
-  options: LookupOption[]
-  onChange: (value: string) => void
-}) => (
-  <label className="block space-y-2">
-    <span className="block text-sm font-medium text-slate-700">{label}</span>
-    <select
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className="w-full rounded-lg border border-slate-300 bg-white pl-3.5 pr-10 py-2.5 text-[15px] text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
-    >
-      <option value="">{placeholder}</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
-  </label>
-)
-
-const MultiSelectField = ({
-  label,
-  placeholder,
-  options,
-  selectedValues,
-  onChange,
-}: {
-  label: string
-  placeholder: string
-  options: LookupOption[]
-  selectedValues: string[]
-  onChange: (values: string[]) => void
-}) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [search, setSearch] = useState('')
-
-  const availableOptions = options.filter((option) => !selectedValues.includes(option.value as string))
-  const filteredOptions = availableOptions.filter((option) =>
-    option.label.toLowerCase().includes(search.toLowerCase()),
-  )
-
-  const handleRemove = (value: string) => {
-    onChange(selectedValues.filter((item) => item !== value))
-  }
-
-  const handleAdd = (value: string) => {
-    if (!value) return
-    onChange([...selectedValues, value])
-    setIsOpen(false)
-  }
-
-  return (
-    <div className="space-y-2">
-      <p className="text-sm font-medium text-slate-700">{label}</p>
-      <div className="relative rounded-lg border border-slate-300 bg-white p-2.5">
-        <div className="flex flex-wrap gap-2">
-          {selectedValues.map((value) => {
-            const option = options.find((item) => item.value === value)
-            const displayLabel = option?.label ?? value
-            return (
-              <span
-                key={`${label}-${value}`}
-                className="inline-flex items-center gap-2 rounded-full bg-pink-50 px-3 py-1 text-sm font-medium text-pink-600"
-              >
-                {displayLabel}
-                <button
-                  type="button"
-                  onClick={() => handleRemove(value)}
-                  className="-my-1 -mr-3 flex h-9 w-9 items-center justify-center rounded-full text-lg leading-none text-pink-600 hover:bg-pink-100"
-                  aria-label={`Remove ${displayLabel}`}
-                >
-                  ×
-                </button>
-              </span>
-            )
-          })}
-          <button
-            type="button"
-            className="min-w-[160px] flex-1 rounded-full border border-dashed border-slate-300 px-3 py-1 text-left text-sm text-slate-500 hover:border-pink-400 hover:text-slate-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
-            onClick={() => setIsOpen((prev) => !prev)}
-          >
-            {availableOptions.length ? placeholder : 'No options available'}
-          </button>
-        </div>
-        {isOpen && availableOptions.length > 0 && (
-          <div className="absolute left-3 right-3 top-full z-20 mt-2 max-h-60 overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-lg">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-3 py-2">
-              <input
-                type="text"
-                className="w-full rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-pink-500"
-                placeholder="Search..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
-            </div>
-            <div className="max-h-48 overflow-y-auto py-1">
-              {filteredOptions.length === 0 && (
-                <div className="px-3 py-2 text-xs text-slate-400">No matches found</div>
-              )}
-              {filteredOptions.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className="flex w-full items-center justify-between px-3 py-2 text-left text-slate-700 hover:bg-pink-50"
-                  onClick={() => handleAdd(option.value as string)}
-                >
-                  <span>{option.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
 
 const CheckboxGroup = ({
   label,
