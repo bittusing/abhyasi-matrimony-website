@@ -6,8 +6,8 @@ import { SupportEmail } from '../context/SiteSettingsContext'
 const DELETE_PATH = '/settings/delete'
 
 const removed = [
-  'Your profile: personal, family, career, lifestyle and horoscope details, your About me text and your partner preference.',
-  'Your photos and your ID proof, which are also removed from our file storage.',
+  'Your profile: personal, family, career, lifestyle and horoscope details, your About me text and prompts, and your partner preference.',
+  'Your photos, your ID proof and the ID and selfie sent for the Gold Badge, which are also removed from our file storage.',
   'Interests you sent and received, your chats with other members, your shortlists and profile visits, and your notifications.',
   'Your login: your phone number and password no longer work.',
 ]
@@ -15,6 +15,7 @@ const removed = [
 const kept = [
   'A record of the account (name, phone number, email and the profile details you gave, without photos) and the reason you chose for leaving. Only Abhyasi Matrimony staff can see it, and it is used to handle complaints and stop misuse. Write to us if you want this record removed too.',
   'Payment records (amount, date and Razorpay payment number) for any plan or pack you bought, as the law requires us to keep accounts.',
+  'Feedback and success stories you sent us.',
 ]
 
 /** Has this browser a member signed in? Read without an effect, so the page never flickers. */
