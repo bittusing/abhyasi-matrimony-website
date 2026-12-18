@@ -5,8 +5,8 @@ export type SiteSettings = { supportEmail: string; supportPhone: string }
 
 /** Used only while the backend cannot be reached. The admin panel holds the real values. */
 const fallback: SiteSettings = {
-  supportEmail: 'connectinghearts.helpdesk@gmail.com',
-  supportPhone: '+91-9450312512',
+  supportEmail: 'abhyasihelpdesk@gmail.com',
+  supportPhone: '+91-7348447815',
 }
 
 /** Reads something the admin panel can change. A change shows on the site within a minute. */
@@ -33,3 +33,8 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 
 /** Plans on sale in India. Empty when the backend cannot be reached. */
 export const getPublicPlans = async () => (await load<MembershipPlan[]>('/settings/plans')) ?? []
+
+export type LegalPage = { key: 'privacy' | 'terms'; title: string; content: string; updatedAt: string | null }
+
+/** Privacy Policy or Terms as the admin panel has them. Null when the backend cannot be reached. */
+export const getLegalPage = (key: LegalPage['key']) => load<LegalPage>(`/settings/legal/${key}`)

@@ -1,12 +1,12 @@
 'use client'
 
 import { ClientOnly } from '@/lib/ClientOnly'
-import { TermsConditionsPage } from '@/views/TermsConditionsPage'
+import { MemberLegalPage } from '@/views/MemberLegalPage'
 
 export default function Page() {
   return (
     <ClientOnly>
-      <TermsConditionsPage />
+      <MemberLegalPage pageKey="terms" />
     </ClientOnly>
   )
 }
