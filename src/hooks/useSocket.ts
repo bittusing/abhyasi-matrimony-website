@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { io, type Socket } from 'socket.io-client'
-
-const SOCKET_URL = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:3856'
+import { socketUrl as SOCKET_URL } from '@/lib/backendUrl'
 
 /** Live connection for chat. Reconnects by itself and sends messages written meanwhile. */
 export const useSocket = () => {
