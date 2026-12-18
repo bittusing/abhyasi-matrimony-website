@@ -19,7 +19,11 @@ const LEFT: [keyof AddonBalances, string][] = [
   ['superInterests', 'Super interests'],
 ]
 
-const rupees = (amount: number) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount)
+/** ₹338 for members in India, $10 for members abroad (the server prices each pack in the member's currency). */
+const priceOf = ({ price, currency }: AddonPack) => {
+  const code = currency || 'INR'
+  return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, maximumFractionDigits: Number.isInteger(price) ? 0 : 2 }).format(price)
+}
 
 type PackDialogProps = { pack: AddonPack; busy: boolean; onClose: () => void; onPay: () => void }
 
@@ -51,7 +55,7 @@ const PackDialog = ({ pack, busy, onClose, onPay }: PackDialogProps) => {
         <p className="mt-4 text-center text-xs font-semibold uppercase tracking-widest text-slate-500">Here&apos;s what you&apos;ll get</p>
         <div className="mt-3 rounded-2xl border border-orange-100 p-5 text-center">
           <h3 id="pack-dialog-title" className="font-display text-2xl font-semibold text-slate-900">
-            {pack.title} <span className="text-lg font-medium text-slate-500">/ {rupees(pack.price)}</span>
+            {pack.title} <span className="text-lg font-medium text-slate-500">/ {priceOf(pack)}</span>
           </h3>
           {pack.description && <p className="mt-2 text-sm text-slate-600">{pack.description}</p>}
           <p className="mt-3 text-xs text-slate-500">{label} pack · paid once, added to your account straight away</p>
@@ -107,7 +111,7 @@ export const MiniPacks = ({ packs, balances, onBought }: MiniPacksProps) => {
                   <span className={cn('flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full', circle)}>
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
-                  <span className="whitespace-nowrap text-xl font-bold text-slate-900">{rupees(pack.price)}</span>
+                  <span className="whitespace-nowrap text-xl font-bold text-slate-900">{priceOf(pack)}</span>
                 </span>
                 <span className="mt-4 text-lg font-semibold leading-snug text-slate-900">{pack.title}</span>
                 {pack.description && <span className="mt-1 block text-sm text-slate-600">{pack.description}</span>}
