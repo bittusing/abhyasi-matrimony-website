@@ -64,6 +64,7 @@ type PartnerPreferenceRecord = {
   maritalStatus?: unknown
   maritalStatuses?: unknown
   motherTongue?: unknown
+  cast?: unknown
   caste?: unknown
   casts?: unknown
   education?: unknown
@@ -88,7 +89,7 @@ type PartnerPreferencePayload = {
   religion?: string[]
   maritalStatus?: string[]
   motherTongue?: string[]
-  caste?: string[]
+  cast?: string[]
   education?: string[]
   horoscope?: string[]
   manglik?: string[]
@@ -592,7 +593,7 @@ const hydrateForm = (data: PartnerPreferenceRecord): Partial<PreferenceFormState
   religions: normalizeMultiValue(data.religions ?? data.religion),
   maritalStatuses: normalizeMultiValue(data.maritalStatuses ?? data.maritalStatus),
   motherTongues: normalizeMultiValue(data.motherTongue),
-  castes: normalizeMultiValue(data.caste ?? data.casts),
+  castes: normalizeMultiValue(data.cast ?? data.caste ?? data.casts),
   educations: normalizeMultiValue(data.education ?? data.educations),
   horoscopes: normalizeMultiValue(data.horoscope ?? data.horoscopes),
   manglik: normalizeMultiValue(data.manglik),
@@ -658,7 +659,7 @@ const buildPayload = (state: PreferenceFormState): PartnerPreferencePayload => {
     religion: state.religions,
     maritalStatus: state.maritalStatuses,
     motherTongue: state.motherTongues,
-    caste: state.castes,
+    cast: state.castes,
     education: state.educations,
     horoscope: state.horoscopes,
     manglik: state.manglik,
@@ -666,8 +667,9 @@ const buildPayload = (state: PreferenceFormState): PartnerPreferencePayload => {
 
   return Object.fromEntries(
     Object.entries(payload).filter(([, value]) => {
+      // An empty list is sent too: it clears that choice (open to all).
       if (Array.isArray(value)) {
-        return value.length > 0
+        return true
       }
       if (value && typeof value === 'object') {
         return Object.keys(value).length > 0
