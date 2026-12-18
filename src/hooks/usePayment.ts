@@ -4,11 +4,12 @@ import { showToast } from '../utils/toast'
 import type { BuyMembershipResponse, PaymentVerificationResponse, RazorpayPaymentResponse } from '../types/membership'
 
 // Razorpay types
-interface RazorpayOptions {
+export interface RazorpayOptions {
   key: string
   amount: number
   currency: string
   name: string
+  description?: string
   order_id: string
   handler: (response: RazorpayPaymentResponse) => void
   prefill?: {
@@ -42,7 +43,7 @@ declare global {
 const CHECKOUT_SCRIPT = 'https://checkout.razorpay.com/v1/checkout.js'
 
 /** Loads Razorpay checkout the first time someone pays. */
-const loadRazorpay = () =>
+export const loadRazorpay = () =>
   new Promise<void>((resolve, reject) => {
     if (window.Razorpay) return resolve()
     const script = document.createElement('script')

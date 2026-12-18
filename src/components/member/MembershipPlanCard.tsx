@@ -12,7 +12,7 @@ type MembershipPlanCardProps = {
   disabled: boolean
 }
 
-const formatPrice = (amount: number, currency: string) =>
+export const formatPrice = (amount: number, currency: string) =>
   new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: Number.isInteger(amount) ? 0 : 2 }).format(amount)
 
 export const MembershipPlanCard = ({ plan, allBenefits, ctaLabel, onChoose, isPending, disabled }: MembershipPlanCardProps) => {

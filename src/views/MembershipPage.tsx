@@ -1,6 +1,9 @@
 import { useMemo, useState } from 'react'
 import { MembershipPlanCard } from '../components/member/MembershipPlanCard'
+import { MiniPacks } from '../components/member/MiniPacks'
 import { MyPlanCard } from '../components/member/MyPlanCard'
+import { SinglePlanCard } from '../components/member/SinglePlanCard'
+import { useAddonPacks } from '../hooks/useAddonPacks'
 import { useMemberships } from '../hooks/useMemberships'
 import { usePayment } from '../hooks/usePayment'
 import type { MembershipPlan, PlanBenefit } from '../types/membership'
@@ -16,6 +19,7 @@ const Skeleton = () => (
 export const MembershipPage = () => {
   const { plans, myMembership, isLoading, error, refetch } = useMemberships()
   const { processPayment, isProcessing } = usePayment()
+  const { packs, balances, refetch: refetchPacks } = useAddonPacks()
   const [chosenPlanId, setChosenPlanId] = useState<string | null>(null)
 
   // Union of all benefits, taken from the fullest plan first so that shared ones stay on top.
@@ -28,6 +32,7 @@ export const MembershipPage = () => {
   }, [plans])
 
   const allFree = plans.length > 0 && plans.every(({ membershipAmount }) => membershipAmount === 0)
+  const single = plans.length === 1
   // A free plan starts only when no other plan is running.
   const ctaLabel = ({ planName, membershipAmount }: MembershipPlan) =>
     membershipAmount === 0
@@ -70,7 +75,9 @@ export const MembershipPage = () => {
           </h1>
           <p className="mt-3 max-w-xl text-base text-white/85">
             {allFree
-              ? 'Every plan is free right now. Choose one to see contact details and start the conversation yourself.'
+              ? single
+                ? 'Membership is free right now. Start the free plan to see contact details and start the conversation yourself.'
+                : 'Every plan is free right now. Choose one to see contact details and start the conversation yourself.'
               : 'You can search, send interests and reply to messages for free. A plan lets you see contact details and start the conversation yourself.'}
           </p>
         </header>
@@ -78,12 +85,24 @@ export const MembershipPage = () => {
 
       <section aria-labelledby="plans-heading">
         <h2 id="plans-heading" className="font-display text-2xl font-semibold text-slate-900">
-          {!myMembership ? 'Choose a plan' : allFree ? 'All plans' : 'Extend or upgrade'}
+          {!myMembership
+            ? single
+              ? allFree
+                ? 'Your free plan'
+                : 'Membership plan'
+              : 'Choose a plan'
+            : allFree
+              ? single
+                ? 'Free plan'
+                : 'All plans'
+              : 'Extend or upgrade'}
         </h2>
         {myMembership && (
           <p className="mt-1 text-sm text-slate-600">
             {allFree
-              ? 'You can start the next free plan when your current one ends.'
+              ? single
+                ? 'You can start it again when your current plan ends.'
+                : 'You can start the next free plan when your current one ends.'
               : 'A new plan is added to your current one, so your remaining days and contact views are kept.'}
           </p>
         )}
@@ -91,8 +110,18 @@ export const MembershipPage = () => {
           <p className="mt-6 rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
             No plans are on sale right now. Please check again later.
           </p>
+        ) : single ? (
+          <div className="mt-6">
+            <SinglePlanCard
+              plan={plans[0]}
+              ctaLabel={ctaLabel(plans[0])}
+              onChoose={handleChoose}
+              isPending={isProcessing && chosenPlanId === plans[0]._id}
+              disabled={isProcessing || (Boolean(myMembership) && plans[0].membershipAmount === 0)}
+            />
+          </div>
         ) : (
-          <div className="mt-6 grid gap-5 md:grid-cols-3 md:gap-3">
+          <div className={`mt-6 grid gap-5 md:gap-3 ${plans.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
             {plans.map((plan) => (
               <MembershipPlanCard
                 key={plan._id}
@@ -107,6 +136,8 @@ export const MembershipPage = () => {
           </div>
         )}
       </section>
+
+      <MiniPacks packs={packs} balances={balances} onBought={refetchPacks} />
     </div>
   )
 }

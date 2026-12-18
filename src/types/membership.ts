@@ -60,3 +60,31 @@ export type PaymentVerificationResponse = {
 }
 
 
+
+/** A pack bought on its own, without a plan (Spotlights, Kundli matches, super interests) */
+export type AddonPack = {
+  _id: string
+  type: string
+  title: string
+  quantity: number
+  /** Rupees */
+  price: number
+  currency: string
+  description?: string
+}
+
+/** What is left to use: the running plan plus bought packs */
+export type AddonBalances = Partial<Record<'spotlights' | 'kundliMatches' | 'superInterests', number>>
+
+export type AddonPacksResponse = { packs: AddonPack[]; balances?: AddonBalances }
+
+export type AddonOrderResponse = {
+  orderId: string
+  /** Paise, as Razorpay expects */
+  amount: number
+  currency: string
+  keyId: string
+  pack: AddonPack
+}
+
+export type AddonVerifyResponse = { message: string; already?: boolean }
