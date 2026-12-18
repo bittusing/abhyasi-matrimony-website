@@ -1,4 +1,4 @@
-export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=digi.coder.connectingheart'
+export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.heartfulness.matrimony'
 
 export const browseNav = [
   { label: 'Mother Tongue', href: '/register' },
