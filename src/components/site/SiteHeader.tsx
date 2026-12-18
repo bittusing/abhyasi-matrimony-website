@@ -14,7 +14,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-8">
           <Link href="/" className="flex items-center gap-2.5" aria-label="Abhyasi Matrimony home">
             <Image src="/logo-128.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" priority />
-            <span className="font-display text-lg font-semibold leading-none text-brand-700">
+            <span className="font-brand text-lg font-semibold leading-none text-brand-700">
               Abhyasi <span className="text-accent-600">Matrimony</span>
             </span>
           </Link>

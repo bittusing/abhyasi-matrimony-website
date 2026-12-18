@@ -14,7 +14,7 @@ export const AuthLayout = ({ title, subtitle, footer, children }: AuthLayoutProp
       <div className="my-auto w-full max-w-md">
         <Link to="/" className="inline-flex items-center gap-2.5" aria-label="Abhyasi Matrimony home">
           <img src="/logo-128.png" alt="" className="h-11 w-11 rounded-xl" />
-          <span className="font-display text-lg font-semibold text-brand-800">Abhyasi Matrimony</span>
+          <span className="font-brand text-lg font-semibold text-brand-800">Abhyasi Matrimony</span>
         </Link>
         <h1 className="mt-8 font-display text-3xl font-semibold text-slate-900">{title}</h1>
         <p className="mt-1.5 text-[15px] text-slate-600">{subtitle}</p>

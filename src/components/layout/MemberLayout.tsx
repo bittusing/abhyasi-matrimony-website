@@ -62,7 +62,7 @@ export const MemberLayout = ({ children }: { children: ReactNode }) => {
           <div className="mx-auto flex h-16 max-w-[1000px] items-center justify-between px-4">
             <Link to="/matches" className="flex items-center gap-2.5" aria-label="Abhyasi Matrimony, go to matches">
               <img src="/logo.png" alt="" className="h-9 w-9 rounded-lg object-cover" />
-              <span className="font-display text-lg font-semibold leading-none text-brand-800">Abhyasi Matrimony</span>
+              <span className="font-brand text-lg font-semibold leading-none text-brand-800">Abhyasi Matrimony</span>
             </Link>
             <div className="flex items-center gap-1">
               <Link to="/search" className={iconButton} aria-label="Search">

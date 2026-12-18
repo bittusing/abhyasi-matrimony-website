@@ -16,7 +16,7 @@ export const RegistrationStep = ({ step, title, subtitle, children }: Registrati
       <div className="mx-auto flex h-16 max-w-2xl items-center justify-between px-4">
         <span className="flex items-center gap-2.5">
           <img src="/logo.png" alt="" className="h-9 w-9 rounded-lg object-cover" />
-          <span className="font-display text-lg font-semibold text-brand-800">Abhyasi Matrimony</span>
+          <span className="font-brand text-lg font-semibold text-brand-800">Abhyasi Matrimony</span>
         </span>
         <span className="text-sm text-slate-600">
           Step {step} of {STEP_COUNT}

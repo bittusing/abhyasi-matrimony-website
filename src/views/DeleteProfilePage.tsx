@@ -142,8 +142,8 @@ export const DeleteProfilePage = () => {
           </div>
 
           <div className="rounded-2xl bg-rose-50 px-4 py-3 text-xs text-rose-700">
-            Deleting your profile clears matches, chat history, and access to premium benefits. This action cannot be
-            undone.
+            Deleting your profile removes your profile, photos, interests and matches, and ends any plan or pack you
+            bought. This cannot be undone. <a href="/delete-account" className="font-semibold underline">What is kept</a>
           </div>
 
           <Button

@@ -12,7 +12,7 @@
     @apply min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-50;
     background-image: radial-gradient(
         circle at 20% 20%,
-        rgba(196, 34, 60, 0.07),
+        rgba(200, 15, 95, 0.07),
         transparent 50%
       ),
       radial-gradient(

@@ -9,7 +9,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="flex items-center gap-3">
           <Image src="/logo-128.png" alt="" width={44} height={44} className="h-11 w-11 rounded-xl" />
-          <span className="font-display text-xl font-semibold text-brand-700">Abhyasi Matrimony</span>
+          <span className="font-brand text-xl font-semibold text-brand-700">Abhyasi Matrimony</span>
         </div>
         <p className="mt-5 max-w-4xl text-sm leading-relaxed text-slate-600">
           Abhyasi Matrimony helps families find a life partner who shares their values. Create a free profile, share your

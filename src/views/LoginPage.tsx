@@ -31,7 +31,11 @@ export const LoginPage = () => {
       // The member area needs the member first: ask for it now instead of after the page has opened.
       if (screenName?.toLowerCase() === 'dashboard') preloadMember(get)
       // Members who have not finished registration continue where they stopped.
-      navigate(registrationRoutes[screenName?.toLowerCase() ?? ''] ?? '/matches', { replace: true })
+      // Members with a finished profile go back to the page that sent them here (?next=/settings/delete); only paths on this site.
+      const next = new URLSearchParams(window.location.search).get('next')
+      const back = next && /^\/(?![/\\])/.test(next) ? next : null
+      const step = screenName?.toLowerCase() ?? ''
+      navigate((step === 'dashboard' && back) || registrationRoutes[step] || '/matches', { replace: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not log in. Please try again.')
       setBusy(false)

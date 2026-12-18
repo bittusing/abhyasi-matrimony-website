@@ -136,18 +136,22 @@ export const RegisterPage = () => {
             type="checkbox"
             required
             checked={form.agree}
-            onChange={(event) => setForm({ ...form, agree: event.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-brand-600"
+            onChange={(event) => {
+              event.target.setCustomValidity('')
+              setForm({ ...form, agree: event.target.checked })
+            }}
+            onInvalid={(event) => event.currentTarget.setCustomValidity('Please agree to the Privacy Policy and Terms & Conditions to continue.')}
+            className="mt-0.5 h-4 w-4 flex-shrink-0 accent-brand-600"
           />
           <span>
-            I am 18 or older and agree to the{' '}
-            <Link to="/terms-conditions" className="font-semibold text-brand-700 hover:text-brand-600">
-              terms of use
-            </Link>{' '}
-            and the{' '}
-            <Link to="/privacy-policy" className="font-semibold text-brand-700 hover:text-brand-600">
-              privacy policy
-            </Link>
+            I agree to the{' '}
+            <a href="/privacy-policy" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline hover:text-brand-600">
+              Privacy Policy
+            </a>{' '}
+            and{' '}
+            <a href="/terms-conditions" target="_blank" rel="noopener" className="font-semibold text-brand-700 underline hover:text-brand-600">
+              Terms &amp; Conditions
+            </a>
             .
           </span>
         </label>

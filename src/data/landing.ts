@@ -56,6 +56,6 @@ export const footerColumns = [
   { title: 'Help', links: [['Help centre', '/help'], ['Contact us', '/help']] },
   {
     title: 'Legal',
-    links: [['Terms of use', '/terms-conditions'], ['Privacy policy', '/privacy-policy'], ['Policies & safety', '/policy']],
+    links: [['Terms of use', '/terms-conditions'], ['Privacy policy', '/privacy-policy'], ['Policies & safety', '/policy'], ['Delete account', '/delete-account']],
   },
 ] as const

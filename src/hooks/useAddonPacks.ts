@@ -69,7 +69,7 @@ export const useAddonPayment = () => {
               setBuyingId(null)
             }
           },
-          theme: { color: '#c4223c' },
+          theme: { color: '#c80f5f' },
           modal: { ondismiss: () => setBuyingId(null) },
         }
         new window.Razorpay(options).open()

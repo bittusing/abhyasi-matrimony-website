@@ -112,7 +112,7 @@ export const usePayment = () => {
             // You can add user details here if available
           },
           theme: {
-            color: '#c4223c', // brand-600
+            color: '#c80f5f', // brand-600
           },
           modal: {
             ondismiss: () => {
