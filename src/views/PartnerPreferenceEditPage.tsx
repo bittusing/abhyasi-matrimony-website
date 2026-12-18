@@ -5,6 +5,7 @@ import { useApiClient } from '../hooks/useApiClient'
 import { useLookup } from '../hooks/useLookup'
 import type { LookupDictionary, LookupOption } from '../types/api'
 import { MultiSelectField, SelectInput } from '../components/forms/Pickers'
+import { useCastePreference } from '@/context/SiteSettingsContext'
 import {
   ageOptions as defaultAgeOptions,
   heightOptions as defaultHeightOptions,
@@ -137,6 +138,8 @@ const MARITAL_FALLBACK = ['Never married', 'Divorced', 'Widowed', 'Annulled', 'P
 const RESIDENTIAL_FALLBACK = ['Citizen', 'Permanent Resident', 'Work Visa', 'Student Visa']
 
 export const PartnerPreferenceEditPage = () => {
+  // An admin can switch caste off: the field is hidden then, and the backend ignores it.
+  const castePreference = useCastePreference()
   const navigate = useNavigate()
   const api = useApiClient()
   const { lookupData, fetchLookup, fetchCountries } = useLookup()
@@ -335,13 +338,15 @@ export const PartnerPreferenceEditPage = () => {
           />
 
           <div className="grid gap-6 md:grid-cols-2">
-            <MultiSelectField
-              label="Caste"
-              placeholder="Select caste"
-              options={optionSets.caste}
-              selectedValues={formState.castes}
-              onChange={(values) => handleMultiChange('castes', values)}
-            />
+            {castePreference && (
+              <MultiSelectField
+                label="Caste"
+                placeholder="Select caste"
+                options={optionSets.caste}
+                selectedValues={formState.castes}
+                onChange={(values) => handleMultiChange('castes', values)}
+              />
+            )}
             <MultiSelectField
               label="Education"
               placeholder="Select education"
