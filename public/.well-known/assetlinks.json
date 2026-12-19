@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.heartfulness.matrimony",
+      "sha256_cert_fingerprints": [
+        "52:34:E3:61:18:7A:D7:59:A1:13:9B:99:1D:62:15:9E:59:36:DB:1E:3D:15:F8:27:F0:FF:12:34:30:0E:F3:F4",
+        "B1:15:70:2F:D5:DC:1F:C6:A1:5F:F3:7B:C7:58:23:0A:B7:0D:01:00:F6:A2:DF:4A:83:AB:8B:F4:2B:D9:D4:82"
+      ]
+    }
+  }
+]
